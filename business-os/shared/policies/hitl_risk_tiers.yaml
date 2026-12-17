@@ -1,0 +1,64 @@
+schema_version: "1.0.0"
+default_on_expiry: "deny"
+tiers:
+  - tier: "T0"
+    name: "Autonomous Read-Only Telemetry"
+    description: "Fully autonomous read-only access to telemetry and analytics data with no approval required."
+    approval_required: false
+    default_on_expiry: "deny"
+    sla_minutes: null
+    actions:
+      - reviews.list
+      - accounts.list
+      - analytics/*
+      - FINANCE_EXPORT
+      - healthchecks
+  - tier: "T1"
+    name: "Autonomous Internal State & Drafts"
+    description: "Autonomous internal state updates and drafts with idempotency and tracing."
+    approval_required: false
+    default_on_expiry: "deny"
+    sla_minutes: null
+    required_fields: [idempotency_key, traceparent]
+    actions:
+      - journal.propose
+      - qdrant.knowledge_upsert
+      - chopify.local_render
+  - tier: "T2"
+    name: "Reversible External/Customer Drafts"
+    description: "Reversible external/customer drafts requiring approval with SLA enforcement."
+    approval_required: true
+    default_on_expiry: "deny"
+    sla_minutes: 60
+    actions:
+      - "postiz type: 'draft'"
+      - "OpenGMB 4-5 star draft post-MP-03"
+      - "AgentSDR CRM draft"
+      - "OpenGMB 1-3 star triage"
+  - tier: "T3"
+    name: "Irreversible External Comms/Spend"
+    description: "Irreversible external communications and spend actions requiring approval with urgent escalation."
+    approval_required: true
+    default_on_expiry: "deny"
+    sla_minutes: 15
+    lobbystack_urgent_escalation_sla_minutes: 5
+    paused_in_checkpointer: true
+    actions:
+      - "Shopify refund via chattermate MCP"
+      - "postiz schedule/now"
+      - "inbox-zero mcp:send"
+      - "AgentSDR AI calling launch"
+      - "lobbystack urgent SMS"
+  - tier: "T4"
+    name: "Financial Disbursement/Period Close/Secrets/DDL"
+    description: "High-risk financial and infrastructure operations requiring human-only native UI approval."
+    withheld_from_cos_tokens: true
+    human_only_native_ui: true
+    approval_required: true
+    default_on_expiry: "deny"
+    sla_minutes: null
+    actions:
+      - "OpenBooks disbursements.issue"
+      - "OpenBooks periods.close"
+      - "postiz deletePostTool"
+      - "DB schema DDL"
