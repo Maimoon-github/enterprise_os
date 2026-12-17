@@ -1,0 +1,41 @@
+"""Canonical schema exports for business-os shared integrations."""
+
+from .business_platform import (
+    CANONICAL_TO_SHOPIFY_TOPIC,
+    SHOPIFY_TO_CANONICAL_TOPIC,
+    CanonicalPlatformEvent,
+    Customer,
+    CustomerORM,
+    Fulfillment,
+    FulfillmentORM,
+    Order,
+    OrderLineItem,
+    OrderLineItemORM,
+    OrderORM,
+    PlatformBase,
+    PlatformEventType,
+    Product,
+    ProductORM,
+    RefundRequest,
+    RefundRequestORM,
+)
+
+__all__ = [
+    "CANONICAL_TO_SHOPIFY_TOPIC",
+    "SHOPIFY_TO_CANONICAL_TOPIC",
+    "CanonicalPlatformEvent",
+    "Customer",
+    "CustomerORM",
+    "Fulfillment",
+    "FulfillmentORM",
+    "Order",
+    "OrderLineItem",
+    "OrderLineItemORM",
+    "OrderORM",
+    "PlatformBase",
+    "PlatformEventType",
+    "Product",
+    "ProductORM",
+    "RefundRequest",
+    "RefundRequestORM",
+]
