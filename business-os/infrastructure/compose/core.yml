@@ -1,0 +1,98 @@
+services:
+  shared-postgres:
+    image: postgres:16-alpine
+    container_name: business-os-shared-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-business_os}
+      POSTGRES_USER: ${POSTGRES_USER:-cos_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - shared_postgres_data:/var/lib/postgresql/data
+    networks:
+      - cos-core
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cos_admin} -d ${POSTGRES_DB:-business_os}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    profiles:
+      - core
+
+  shared-qdrant:
+    image: qdrant/qdrant:v1.12.5
+    container_name: business-os-shared-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:16333:6333"
+      - "127.0.0.1:16334:6334"
+    volumes:
+      - shared_qdrant_data:/qdrant/storage
+    networks:
+      - cos-core
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && grep -q \"200\" <&3'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    profiles:
+      - core
+
+  shared-redis:
+    image: redis:7-alpine
+    container_name: business-os-shared-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - shared_redis_data:/data
+    networks:
+      - cos-core
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    profiles:
+      - core
+
+  platform-simulator:
+    build:
+      context: ../../shared
+      dockerfile: platform/Dockerfile
+    container_name: business-os-platform-simulator
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18010:8010"
+    environment:
+      SHOPIFY_WEBHOOK_SECRET: ${SHOPIFY_WEBHOOK_SECRET:-local-dev-webhook-secret}
+      PLATFORM_WEBHOOK_SECRET: ${PLATFORM_WEBHOOK_SECRET:-local-dev-webhook-secret}
+      PLATFORM_API_KEY: ${PLATFORM_API_KEY:-local-dev-platform-key}
+    networks:
+      - cos-core
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    profiles:
+      - core
+
+networks:
+  cos-core:
+    driver: bridge
+volumes:
+  shared_postgres_data:
+  shared_qdrant_data:
+  shared_redis_data:

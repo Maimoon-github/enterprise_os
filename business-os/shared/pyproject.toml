@@ -7,8 +7,12 @@ dependencies = [
     "fastapi>=0.115,<1.0",
     "httpx>=0.27,<1.0",
     "pydantic>=2.9,<3.0",
+    "psycopg[binary]>=3.2,<4.0",
     "sqlalchemy>=2.0,<3.0",
     "uvicorn>=0.32,<1.0",
+    "alembic>=1.14,<2.0",
+    "qdrant-client>=1.12,<2.0",
+    "redis>=5.2,<6.0",
 ]
 
 [project.optional-dependencies]
@@ -18,4 +22,11 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = [".", "platform"]
-testpaths = ["integrations/tests", "platform/tests"]
+testpaths = ["integrations/tests", "platform/tests", "knowledge/tests", "events/tests"]
+markers = [
+    "tier1: Tier 1 schema and contract tests",
+    "tier2: Tier 2 simulator replay and fault-injection tests",
+    "ssrf: SSRF and egress security tests",
+    "fault_injection: Downstream fault and retry tests",
+    "live: Tests requiring live external services",
+]

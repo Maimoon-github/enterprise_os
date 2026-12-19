@@ -1,0 +1,15 @@
+services:
+  dashboard:
+    image: node:22-alpine
+    command: ["sh", "-c", "echo 'dashboard placeholder — implemented in Phase 6' && sleep infinity"]
+    ports:
+      - "127.0.0.1:13000:3000"
+    networks:
+      - cos-mesh
+    mem_limit: 1024m
+    profiles:
+      - dashboard
+
+networks:
+  cos-mesh:
+    driver: bridge

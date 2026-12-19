@@ -1,4 +1,41 @@
 # business-os — infrastructure entrypoint
-# Services: chief-of-staff, agents/*, shared/{knowledge,events,integrations}, dashboard
-version: "3.9"
-services: {}
+# Services: shared data layer (postgres/qdrant/redis/platform), dashboard stub
+name: business-os
+include:
+  - infrastructure/compose/core.yml
+  - infrastructure/compose/dashboard.yml
+
+networks:
+  cos-core:
+    driver: bridge
+  cos-mesh:
+    driver: bridge
+  net-finance:
+    driver: bridge
+    internal: true
+  net-support:
+    driver: bridge
+    internal: true
+  net-reputation:
+    driver: bridge
+    internal: true
+  net-marketing:
+    driver: bridge
+    internal: true
+  net-sales:
+    driver: bridge
+    internal: true
+  net-inbox:
+    driver: bridge
+    internal: true
+  net-receptionist:
+    driver: bridge
+    internal: true
+  net-research:
+    driver: bridge
+    internal: true
+
+volumes:
+  shared_postgres_data:
+  shared_qdrant_data:
+  shared_redis_data:
