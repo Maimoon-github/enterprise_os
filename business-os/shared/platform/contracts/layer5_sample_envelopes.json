@@ -1,0 +1,81 @@
+[
+  {
+    "id": "msg_l5_order_created_001",
+    "parent_id": null,
+    "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "sender": "business-platform",
+    "recipient": "chief-of-staff",
+    "type": "task",
+    "contract": "platform-webhook-ingress@1.0.0",
+    "idempotency_key": "idem_happy_order_to_review_02_evt001",
+    "created_at": "2026-12-17T10:01:00Z",
+    "context": {
+      "mode": "summary",
+      "max_bytes": 8192,
+      "refs": [
+        "platform://orders/ord_happy_001"
+      ]
+    },
+    "payload": {
+      "schema_version": "1.0.0",
+      "event_id": "evt_happy_order_001",
+      "event_type": "order.created",
+      "shopify_topic": "orders/create",
+      "shop_domain": "demo-brand.myshopify.com",
+      "occurred_at": "2026-12-17T10:01:00Z",
+      "payload": {
+        "id": "ord_happy_001",
+        "order_number": "#1001",
+        "customer_id": "cust_happy_001",
+        "financial_status": "pending",
+        "fulfillment_status": "unfulfilled",
+        "currency": "USD",
+        "total_price": "109.68"
+      }
+    }
+  },
+  {
+    "id": "msg_cos_ack_001",
+    "parent_id": "msg_l5_order_created_001",
+    "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "sender": "chief-of-staff",
+    "recipient": "business-platform",
+    "type": "result",
+    "contract": "platform-webhook-ingress@1.0.0",
+    "created_at": "2026-12-17T10:01:01Z",
+    "context": {
+      "mode": "summary",
+      "max_bytes": 8192,
+      "refs": []
+    },
+    "payload": {
+      "status": "accepted",
+      "event_id": "evt_happy_order_001",
+      "routed_domains": [
+        "finance",
+        "support",
+        "sales"
+      ]
+    }
+  },
+  {
+    "id": "msg_cos_err_001",
+    "parent_id": "msg_l5_order_created_001",
+    "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "sender": "chief-of-staff",
+    "recipient": "business-platform",
+    "type": "error",
+    "contract": "platform-webhook-ingress@1.0.0",
+    "created_at": "2026-12-17T10:01:02Z",
+    "context": {
+      "mode": "summary",
+      "max_bytes": 8192,
+      "refs": []
+    },
+    "payload": {
+      "code": "invalid_signature",
+      "message": "X-Shopify-Hmac-Sha256 digest verification failed",
+      "retryable": false
+    }
+  }
+]

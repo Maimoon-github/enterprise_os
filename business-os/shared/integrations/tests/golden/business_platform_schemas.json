@@ -1,0 +1,776 @@
+{
+  "CanonicalPlatformEvent": {
+    "$defs": {
+      "PlatformEventType": {
+        "description": "Canonical Business Platform event catalog.",
+        "enum": [
+          "product.created",
+          "product.updated",
+          "order.created",
+          "order.paid",
+          "order.fulfilled",
+          "order.refunded",
+          "customer.created",
+          "job.completed"
+        ],
+        "title": "PlatformEventType",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "api_version": {
+        "default": "2026-10",
+        "pattern": "^\\d{4}-\\d{2}$",
+        "title": "Api Version",
+        "type": "string"
+      },
+      "event_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "title": "Event Id",
+        "type": "string"
+      },
+      "event_type": {
+        "$ref": "#/$defs/PlatformEventType"
+      },
+      "idempotency_key": {
+        "maxLength": 128,
+        "minLength": 1,
+        "title": "Idempotency Key",
+        "type": "string"
+      },
+      "occurred_at": {
+        "format": "date-time",
+        "title": "Occurred At",
+        "type": "string"
+      },
+      "payload": {
+        "additionalProperties": true,
+        "title": "Payload",
+        "type": "object"
+      },
+      "schema_version": {
+        "default": "1.0.0",
+        "pattern": "^\\d+\\.\\d+\\.\\d+$",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "shop_domain": {
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Shop Domain",
+        "type": "string"
+      },
+      "shopify_topic": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Shopify Topic",
+        "type": "string"
+      },
+      "taint_level": {
+        "default": "untrusted_external",
+        "enum": [
+          "trusted_internal",
+          "untrusted_external"
+        ],
+        "title": "Taint Level",
+        "type": "string"
+      },
+      "tainted_fields": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tainted Fields",
+        "type": "array"
+      },
+      "traceparent": {
+        "maxLength": 128,
+        "minLength": 1,
+        "title": "Traceparent",
+        "type": "string"
+      }
+    },
+    "required": [
+      "event_id",
+      "event_type",
+      "shopify_topic",
+      "shop_domain",
+      "idempotency_key",
+      "traceparent",
+      "payload"
+    ],
+    "title": "CanonicalPlatformEvent",
+    "type": "object"
+  },
+  "Customer": {
+    "additionalProperties": false,
+    "properties": {
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "email": {
+        "maxLength": 255,
+        "minLength": 3,
+        "title": "Email",
+        "type": "string"
+      },
+      "full_name": {
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Full Name",
+        "type": "string"
+      },
+      "hipaa_covered": {
+        "default": false,
+        "title": "Hipaa Covered",
+        "type": "boolean"
+      },
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "maxLength": 40,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Phone"
+      },
+      "sms_opt_in": {
+        "default": false,
+        "title": "Sms Opt In",
+        "type": "boolean"
+      },
+      "tags": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Tags",
+        "type": "array"
+      },
+      "timezone": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Timezone"
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "full_name"
+    ],
+    "title": "Customer",
+    "type": "object"
+  },
+  "Fulfillment": {
+    "$defs": {
+      "FulfillmentDeliveryStatus": {
+        "description": "Fulfillment delivery status enum.",
+        "enum": [
+          "pending",
+          "open",
+          "success",
+          "cancelled",
+          "error",
+          "failure"
+        ],
+        "title": "FulfillmentDeliveryStatus",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "fulfilled_at": {
+        "format": "date-time",
+        "title": "Fulfilled At",
+        "type": "string"
+      },
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "location_id": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Location Id"
+      },
+      "order_id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Order Id",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/FulfillmentDeliveryStatus",
+        "default": "success"
+      },
+      "tracking_company": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tracking Company"
+      },
+      "tracking_number": {
+        "anyOf": [
+          {
+            "maxLength": 120,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tracking Number"
+      },
+      "tracking_url": {
+        "anyOf": [
+          {
+            "maxLength": 500,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tracking Url"
+      }
+    },
+    "required": [
+      "id",
+      "order_id"
+    ],
+    "title": "Fulfillment",
+    "type": "object"
+  },
+  "Order": {
+    "$defs": {
+      "FinancialStatus": {
+        "description": "Order financial status enum.",
+        "enum": [
+          "pending",
+          "authorized",
+          "paid",
+          "partially_refunded",
+          "refunded",
+          "voided"
+        ],
+        "title": "FinancialStatus",
+        "type": "string"
+      },
+      "FulfillmentStatus": {
+        "description": "Fulfillment status enum.",
+        "enum": [
+          "unfulfilled",
+          "partial",
+          "fulfilled",
+          "restocked"
+        ],
+        "title": "FulfillmentStatus",
+        "type": "string"
+      },
+      "OrderLineItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "order_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Order Id",
+            "type": "string"
+          },
+          "product_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Product Id",
+            "type": "string"
+          },
+          "quantity": {
+            "minimum": 1,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "sku": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Sku",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "product_id",
+          "sku",
+          "title",
+          "quantity",
+          "unit_price"
+        ],
+        "title": "OrderLineItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "currency": {
+        "default": "USD",
+        "title": "Currency",
+        "type": "string"
+      },
+      "customer_id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Customer Id",
+        "type": "string"
+      },
+      "discount_amount": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "default": "0.00",
+        "title": "Discount Amount"
+      },
+      "extra_metadata": {
+        "additionalProperties": true,
+        "title": "Extra Metadata",
+        "type": "object"
+      },
+      "financial_status": {
+        "$ref": "#/$defs/FinancialStatus",
+        "default": "pending"
+      },
+      "fulfillment_status": {
+        "$ref": "#/$defs/FulfillmentStatus",
+        "default": "unfulfilled"
+      },
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "line_items": {
+        "items": {
+          "$ref": "#/$defs/OrderLineItem"
+        },
+        "title": "Line Items",
+        "type": "array"
+      },
+      "notes": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Notes"
+      },
+      "order_number": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Order Number",
+        "type": "string"
+      },
+      "shipping_amount": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "default": "0.00",
+        "title": "Shipping Amount"
+      },
+      "subtotal_price": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Subtotal Price"
+      },
+      "tax_amount": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "default": "0.00",
+        "title": "Tax Amount"
+      },
+      "total_price": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Total Price"
+      }
+    },
+    "required": [
+      "id",
+      "order_number",
+      "customer_id",
+      "subtotal_price",
+      "total_price"
+    ],
+    "title": "Order",
+    "type": "object"
+  },
+  "OrderLineItem": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "order_id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Order Id",
+        "type": "string"
+      },
+      "product_id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Product Id",
+        "type": "string"
+      },
+      "quantity": {
+        "minimum": 1,
+        "title": "Quantity",
+        "type": "integer"
+      },
+      "sku": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Sku",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "unit_price": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Unit Price"
+      }
+    },
+    "required": [
+      "id",
+      "order_id",
+      "product_id",
+      "sku",
+      "title",
+      "quantity",
+      "unit_price"
+    ],
+    "title": "OrderLineItem",
+    "type": "object"
+  },
+  "Product": {
+    "additionalProperties": false,
+    "properties": {
+      "active": {
+        "default": true,
+        "title": "Active",
+        "type": "boolean"
+      },
+      "created_at": {
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "currency": {
+        "default": "USD",
+        "title": "Currency",
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "inventory_quantity": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Inventory Quantity",
+        "type": "integer"
+      },
+      "price": {
+        "anyOf": [
+          {
+            "minimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Price"
+      },
+      "sku": {
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Sku",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "sku",
+      "title",
+      "price"
+    ],
+    "title": "Product",
+    "type": "object"
+  },
+  "RefundRequest": {
+    "$defs": {
+      "RefundStatus": {
+        "description": "Refund request status enum.",
+        "enum": [
+          "requested",
+          "pending_approval",
+          "approved",
+          "rejected",
+          "processed",
+          "refunded"
+        ],
+        "title": "RefundStatus",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "amount": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Amount"
+      },
+      "approval_id": {
+        "anyOf": [
+          {
+            "maxLength": 128,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Approval Id"
+      },
+      "approval_required": {
+        "default": true,
+        "title": "Approval Required",
+        "type": "boolean"
+      },
+      "approved_args_hash": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Approved Args Hash"
+      },
+      "currency": {
+        "default": "USD",
+        "title": "Currency",
+        "type": "string"
+      },
+      "default_on_expiry": {
+        "const": "deny",
+        "default": "deny",
+        "title": "Default On Expiry",
+        "type": "string"
+      },
+      "hitl_tier": {
+        "const": "T3",
+        "default": "T3",
+        "title": "Hitl Tier",
+        "type": "string"
+      },
+      "id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Id",
+        "type": "string"
+      },
+      "idempotency_key": {
+        "anyOf": [
+          {
+            "maxLength": 128,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Idempotency Key"
+      },
+      "order_id": {
+        "maxLength": 64,
+        "minLength": 1,
+        "title": "Order Id",
+        "type": "string"
+      },
+      "reason": {
+        "maxLength": 500,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      },
+      "requested_at": {
+        "format": "date-time",
+        "title": "Requested At",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/RefundStatus",
+        "default": "requested"
+      }
+    },
+    "required": [
+      "id",
+      "order_id",
+      "amount",
+      "reason"
+    ],
+    "title": "RefundRequest",
+    "type": "object"
+  }
+}

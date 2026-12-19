@@ -19,6 +19,10 @@ from integrations.schemas.business_platform import (
     PlatformEventType,
     Product,
     RefundRequest,
+    FinancialStatus,
+    FulfillmentStatus,
+    FulfillmentDeliveryStatus,
+    RefundStatus,
 )
 
 BASE_TIME = datetime(2026, 12, 17, 10, 0, 0, tzinfo=timezone.utc)
@@ -29,8 +33,8 @@ class SeedScenario:
     name: str
     description: str
     products: tuple[Product, ...]
-    customer: Customer
-    order: Order
+    customer: Customer | None
+    order: Order | None
     fulfillment: Fulfillment | None
     refund_request: RefundRequest | None
     events: tuple[CanonicalPlatformEvent, ...]
@@ -85,6 +89,8 @@ def build_happy_order_to_review(shop_domain: str = "demo-brand.myshopify.com") -
         email="sara.malik@example.com",
         full_name="Sara Malik",
         phone="+15550101001",
+        sms_opt_in=True,
+        timezone="America/New_York",
         tags=["repeat", "newsletter"],
         created_at=BASE_TIME,
     )
@@ -101,8 +107,8 @@ def build_happy_order_to_review(shop_domain: str = "demo-brand.myshopify.com") -
         id="ord_happy_001",
         order_number="#1001",
         customer_id=customer.id,
-        financial_status="pending",
-        fulfillment_status="unfulfilled",
+        financial_status=FinancialStatus.PENDING,
+        fulfillment_status=FulfillmentStatus.UNFULFILLED,
         currency="USD",
         subtotal_price=Decimal("96.00"),
         tax_amount=Decimal("7.68"),
@@ -113,14 +119,16 @@ def build_happy_order_to_review(shop_domain: str = "demo-brand.myshopify.com") -
         extra_metadata={"scenario": scenario},
         created_at=BASE_TIME + timedelta(minutes=1),
     )
-    order_paid = order_created.model_copy(update={"financial_status": "paid"})
-    order_fulfilled = order_paid.model_copy(update={"fulfillment_status": "fulfilled"})
+    order_paid = order_created.model_copy(update={"financial_status": FinancialStatus.PAID})
+    order_fulfilled = order_paid.model_copy(update={"fulfillment_status": FulfillmentStatus.FULFILLED})
     fulfillment = Fulfillment(
         id="ful_happy_001",
         order_id=order_created.id,
-        status="success",
+        status=FulfillmentDeliveryStatus.SUCCESS,
         tracking_company="UPS",
         tracking_number="1Z999AA10123456784",
+        tracking_url="https://www.ups.com/track?tracknum=1Z999AA10123456784",
+        location_id="loc_main_001",
         fulfilled_at=BASE_TIME + timedelta(minutes=15),
     )
     job_payload = {
@@ -130,6 +138,7 @@ def build_happy_order_to_review(shop_domain: str = "demo-brand.myshopify.com") -
         "fulfillment_id": fulfillment.id,
         "status": "completed",
         "review_eligible": True,
+        "location_id": "loc_main_001"
     }
     events = (
         _make_event(
@@ -222,8 +231,8 @@ def build_refund_escalation(shop_domain: str = "demo-brand.myshopify.com") -> Se
         id="ord_refund_001",
         order_number="#1002",
         customer_id=customer.id,
-        financial_status="pending",
-        fulfillment_status="unfulfilled",
+        financial_status=FinancialStatus.PENDING,
+        fulfillment_status=FulfillmentStatus.UNFULFILLED,
         currency="USD",
         subtotal_price=Decimal("185.00"),
         tax_amount=Decimal("14.80"),
@@ -234,16 +243,17 @@ def build_refund_escalation(shop_domain: str = "demo-brand.myshopify.com") -> Se
         extra_metadata={"scenario": scenario},
         created_at=BASE_TIME + timedelta(minutes=1),
     )
-    order_paid = order_created.model_copy(update={"financial_status": "paid"})
-    order_refunded = order_paid.model_copy(update={"financial_status": "refunded"})
+    order_paid = order_created.model_copy(update={"financial_status": FinancialStatus.PAID})
+    order_refunded = order_paid.model_copy(update={"financial_status": FinancialStatus.PAID})
     refund = RefundRequest(
         id="ref_escal_001",
         order_id=order_created.id,
         amount=Decimal("199.80"),
         currency="USD",
         reason="Zipper defect reported on arrival; customer requesting full refund.",
-        status="requested",
+        status=RefundStatus.PENDING_APPROVAL,
         requested_at=BASE_TIME + timedelta(minutes=20),
+        idempotency_key="idem_refund_escal_001",
     )
     events = (
         _make_event(
@@ -328,8 +338,8 @@ def build_vip_lead_inquiry(shop_domain: str = "demo-brand.myshopify.com") -> See
         id="ord_vip_001",
         order_number="#1003",
         customer_id=customer.id,
-        financial_status="pending",
-        fulfillment_status="unfulfilled",
+        financial_status=FinancialStatus.PENDING,
+        fulfillment_status=FulfillmentStatus.UNFULFILLED,
         currency="USD",
         subtotal_price=Decimal("4800.00"),
         tax_amount=Decimal("0.00"),
@@ -370,8 +380,58 @@ def build_vip_lead_inquiry(shop_domain: str = "demo-brand.myshopify.com") -> See
     )
 
 
+def build_product_catalog_launch(shop_domain: str = "demo-brand.myshopify.com") -> SeedScenario:
+    scenario = "product_catalog_launch"
+    product_created = Product(
+        id="prod_launch_001",
+        sku="BOS-HOODIE-OLV-M",
+        title="Olive Heavyweight Fleece Hoodie",
+        description="420gsm organic brushed cotton fleece hoodie.",
+        price=Decimal("118.00"),
+        currency="USD",
+        inventory_quantity=75,
+        active=True,
+        created_at=BASE_TIME,
+    )
+    product_updated = product_created.model_copy(
+        update={
+            "inventory_quantity": 100,
+            "description": "420gsm organic brushed cotton fleece hoodie (launch restock).",
+        }
+    )
+    events = (
+        _make_event(
+            scenario_name=scenario,
+            seq=1,
+            event_type=PlatformEventType.PRODUCT_CREATED,
+            shop_domain=shop_domain,
+            occurred_at=BASE_TIME,
+            payload=product_created.model_dump(mode="json"),
+        ),
+        _make_event(
+            scenario_name=scenario,
+            seq=2,
+            event_type=PlatformEventType.PRODUCT_UPDATED,
+            shop_domain=shop_domain,
+            occurred_at=BASE_TIME + timedelta(minutes=5),
+            payload=product_updated.model_dump(mode="json"),
+        ),
+    )
+    return SeedScenario(
+        name=scenario,
+        description="New product launch followed by catalog inventory/description update.",
+        products=(product_updated,),
+        customer=None,
+        order=None,
+        fulfillment=None,
+        refund_request=None,
+        events=events,
+    )
+
+
 SCENARIO_BUILDERS = {
     "happy_order_to_review": build_happy_order_to_review,
+    "product_catalog_launch": build_product_catalog_launch,
     "refund_escalation": build_refund_escalation,
     "vip_lead_inquiry": build_vip_lead_inquiry,
 }
@@ -388,6 +448,7 @@ __all__ = [
     "SCENARIO_BUILDERS",
     "SeedScenario",
     "build_happy_order_to_review",
+    "build_product_catalog_launch",
     "build_refund_escalation",
     "build_vip_lead_inquiry",
     "get_scenario",

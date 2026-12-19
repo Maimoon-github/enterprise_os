@@ -1,0 +1,178 @@
+{
+  "contract": "platform-webhook-ingress@1.0.0",
+  "sender": "business-platform",
+  "recipient": "chief-of-staff",
+  "context": {
+    "modes": [
+      "summary",
+      "references"
+    ],
+    "max_bytes": 8192
+  },
+  "idempotency_key_required": true,
+  "messages": {
+    "task": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "event_id",
+          "event_type",
+          "shopify_topic",
+          "shop_domain",
+          "occurred_at",
+          "payload"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "event_type": {
+            "enum": [
+              "product.created",
+              "product.updated",
+              "customer.created",
+              "order.created",
+              "order.paid",
+              "order.fulfilled",
+              "order.refunded",
+              "job.completed"
+            ]
+          },
+          "shopify_topic": {
+            "enum": [
+              "products/create",
+              "products/update",
+              "customers/create",
+              "orders/create",
+              "orders/paid",
+              "orders/fulfilled",
+              "refunds/create",
+              "jobs/completed"
+            ]
+          },
+          "shop_domain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "occurred_at": {
+            "type": "string",
+            "minLength": 10
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "result": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "status",
+          "event_id",
+          "routed_domains"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "duplicate"
+            ]
+          },
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "routed_domains": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "finance",
+                "support",
+                "marketing",
+                "reputation",
+                "sales"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "clarification": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 280
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "code": "invalid_signature",
+      "retryable": false
+    },
+    {
+      "code": "unsupported_topic",
+      "retryable": false
+    },
+    {
+      "code": "invalid_message",
+      "retryable": false
+    },
+    {
+      "code": "duplicate_conflict",
+      "retryable": false
+    },
+    {
+      "code": "ingress_unavailable",
+      "retryable": true
+    }
+  ]
+}

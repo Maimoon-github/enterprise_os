@@ -1,0 +1,135 @@
+{
+  "version": "1.0.0",
+  "top_level": "chief-of-staff",
+  "sub_orchestrators": [
+    {
+      "id": "finance",
+      "accepts": [
+        "finance_record_order_paid",
+        "finance_record_order_refund"
+      ],
+      "workers": [
+        "openbooks-ledger-worker"
+      ],
+      "returns_schema": "finance-posting-result.v1",
+      "parallel_safe": true,
+      "escalation": "hitl-t4-withhold-or-draft-review"
+    },
+    {
+      "id": "support",
+      "accepts": [
+        "support_sync_order_context",
+        "support_sync_product_catalog",
+        "support_escalate_refund_ticket"
+      ],
+      "workers": [
+        "chattermate-context-worker"
+      ],
+      "returns_schema": "support-sync-result.v1",
+      "parallel_safe": true,
+      "escalation": "hitl-t3-refund-gate"
+    },
+    {
+      "id": "marketing",
+      "accepts": [
+        "marketing_trigger_retention_campaign",
+        "marketing_sync_product_launch"
+      ],
+      "workers": [
+        "postiz-draft-worker",
+        "chopify-render-worker"
+      ],
+      "returns_schema": "marketing-campaign-result.v1",
+      "parallel_safe": true,
+      "escalation": "hitl-t2-draft-only"
+    },
+    {
+      "id": "reputation",
+      "accepts": [
+        "reputation_request_post_fulfillment_review"
+      ],
+      "workers": [
+        "opengmb-review-request-worker"
+      ],
+      "returns_schema": "reputation-dispatch-result.v1",
+      "parallel_safe": true,
+      "escalation": "tcpa-opt-in-gate"
+    },
+    {
+      "id": "sales",
+      "accepts": [
+        "sales_qualify_vip_customer_inquiry"
+      ],
+      "workers": [
+        "agentsdr-lead-worker"
+      ],
+      "returns_schema": "sales-lead-result.v1",
+      "parallel_safe": true,
+      "escalation": "hitl-t2-crm-draft"
+    }
+  ],
+  "routes": [
+    {
+      "task_type": "finance_record_order_paid",
+      "target": "finance"
+    },
+    {
+      "task_type": "finance_record_order_refund",
+      "target": "finance"
+    },
+    {
+      "task_type": "support_sync_order_context",
+      "target": "support"
+    },
+    {
+      "task_type": "support_sync_product_catalog",
+      "target": "support"
+    },
+    {
+      "task_type": "support_escalate_refund_ticket",
+      "target": "support"
+    },
+    {
+      "task_type": "marketing_trigger_retention_campaign",
+      "target": "marketing"
+    },
+    {
+      "task_type": "marketing_sync_product_launch",
+      "target": "marketing"
+    },
+    {
+      "task_type": "reputation_request_post_fulfillment_review",
+      "target": "reputation"
+    },
+    {
+      "task_type": "sales_qualify_vip_customer_inquiry",
+      "target": "sales"
+    }
+  ],
+  "fallback": {
+    "action": "reject",
+    "target": null
+  },
+  "delegation_edges": [
+    [
+      "chief-of-staff",
+      "finance"
+    ],
+    [
+      "chief-of-staff",
+      "support"
+    ],
+    [
+      "chief-of-staff",
+      "marketing"
+    ],
+    [
+      "chief-of-staff",
+      "reputation"
+    ],
+    [
+      "chief-of-staff",
+      "sales"
+    ]
+  ]
+}

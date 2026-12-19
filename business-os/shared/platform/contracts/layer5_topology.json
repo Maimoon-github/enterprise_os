@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0",
+  "root": "chief-of-staff",
+  "nodes": [
+    {
+      "id": "chief-of-staff",
+      "role": "top-orchestrator",
+      "layer": 0
+    },
+    {
+      "id": "finance",
+      "role": "sub-orchestrator",
+      "layer": 1
+    },
+    {
+      "id": "support",
+      "role": "sub-orchestrator",
+      "layer": 1
+    },
+    {
+      "id": "marketing",
+      "role": "sub-orchestrator",
+      "layer": 1
+    },
+    {
+      "id": "reputation",
+      "role": "sub-orchestrator",
+      "layer": 1
+    },
+    {
+      "id": "sales",
+      "role": "sub-orchestrator",
+      "layer": 1
+    },
+    {
+      "id": "openbooks-ledger-worker",
+      "role": "worker",
+      "layer": 2
+    },
+    {
+      "id": "chattermate-context-worker",
+      "role": "worker",
+      "layer": 2
+    },
+    {
+      "id": "postiz-draft-worker",
+      "role": "worker",
+      "layer": 2
+    },
+    {
+      "id": "chopify-render-worker",
+      "role": "worker",
+      "layer": 2
+    },
+    {
+      "id": "opengmb-review-request-worker",
+      "role": "worker",
+      "layer": 2
+    },
+    {
+      "id": "agentsdr-lead-worker",
+      "role": "worker",
+      "layer": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "chief-of-staff",
+      "to": "finance",
+      "type": "delegate"
+    },
+    {
+      "from": "chief-of-staff",
+      "to": "support",
+      "type": "delegate"
+    },
+    {
+      "from": "chief-of-staff",
+      "to": "marketing",
+      "type": "delegate"
+    },
+    {
+      "from": "chief-of-staff",
+      "to": "reputation",
+      "type": "delegate"
+    },
+    {
+      "from": "chief-of-staff",
+      "to": "sales",
+      "type": "delegate"
+    },
+    {
+      "from": "finance",
+      "to": "chief-of-staff",
+      "type": "report"
+    },
+    {
+      "from": "support",
+      "to": "chief-of-staff",
+      "type": "report"
+    },
+    {
+      "from": "marketing",
+      "to": "chief-of-staff",
+      "type": "report"
+    },
+    {
+      "from": "reputation",
+      "to": "chief-of-staff",
+      "type": "report"
+    },
+    {
+      "from": "sales",
+      "to": "chief-of-staff",
+      "type": "report"
+    },
+    {
+      "from": "finance",
+      "to": "openbooks-ledger-worker",
+      "type": "delegate"
+    },
+    {
+      "from": "support",
+      "to": "chattermate-context-worker",
+      "type": "delegate"
+    },
+    {
+      "from": "marketing",
+      "to": "postiz-draft-worker",
+      "type": "delegate"
+    },
+    {
+      "from": "marketing",
+      "to": "chopify-render-worker",
+      "type": "delegate"
+    },
+    {
+      "from": "reputation",
+      "to": "opengmb-review-request-worker",
+      "type": "delegate"
+    },
+    {
+      "from": "sales",
+      "to": "agentsdr-lead-worker",
+      "type": "delegate"
+    },
+    {
+      "from": "openbooks-ledger-worker",
+      "to": "finance",
+      "type": "report"
+    },
+    {
+      "from": "chattermate-context-worker",
+      "to": "support",
+      "type": "report"
+    },
+    {
+      "from": "postiz-draft-worker",
+      "to": "marketing",
+      "type": "report"
+    },
+    {
+      "from": "chopify-render-worker",
+      "to": "marketing",
+      "type": "report"
+    },
+    {
+      "from": "opengmb-review-request-worker",
+      "to": "reputation",
+      "type": "report"
+    },
+    {
+      "from": "agentsdr-lead-worker",
+      "to": "sales",
+      "type": "report"
+    }
+  ]
+}

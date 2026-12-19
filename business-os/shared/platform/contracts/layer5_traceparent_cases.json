@@ -1,0 +1,68 @@
+[
+  {
+    "name": "happy_order_to_review",
+    "hops": [
+      {
+        "agent": "business-platform",
+        "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+        "envelope_trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+      },
+      {
+        "agent": "chief-of-staff",
+        "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01",
+        "tracestate": "bos=phase1",
+        "envelope_trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+      },
+      {
+        "agent": "reputation-adapter",
+        "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-a1b2c3d4e5f60718-01",
+        "tracestate": "bos=phase1",
+        "envelope_trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+      }
+    ]
+  },
+  {
+    "name": "refund_escalation",
+    "hops": [
+      {
+        "agent": "business-platform",
+        "traceparent": "00-7c9e6679742540de944be07fc1f90ae7-1122334455667788-01",
+        "envelope_trace_id": "7c9e6679742540de944be07fc1f90ae7"
+      },
+      {
+        "agent": "chief-of-staff",
+        "traceparent": "00-7c9e6679742540de944be07fc1f90ae7-2233445566778899-01",
+        "tracestate": "bos=hitl-t3",
+        "envelope_trace_id": "7c9e6679742540de944be07fc1f90ae7"
+      },
+      {
+        "agent": "finance-adapter",
+        "traceparent": "00-7c9e6679742540de944be07fc1f90ae7-33445566778899aa-01",
+        "tracestate": "bos=hitl-t3",
+        "envelope_trace_id": "7c9e6679742540de944be07fc1f90ae7"
+      }
+    ]
+  },
+  {
+    "name": "vip_lead_inquiry",
+    "hops": [
+      {
+        "agent": "business-platform",
+        "traceparent": "00-9f86d081884c7d659a2feaa0c55ad015-445566778899aabb-01",
+        "envelope_trace_id": "9f86d081884c7d659a2feaa0c55ad015"
+      },
+      {
+        "agent": "chief-of-staff",
+        "traceparent": "00-9f86d081884c7d659a2feaa0c55ad015-5566778899aabbcc-01",
+        "tracestate": "bos=vip",
+        "envelope_trace_id": "9f86d081884c7d659a2feaa0c55ad015"
+      },
+      {
+        "agent": "sales-adapter",
+        "traceparent": "00-9f86d081884c7d659a2feaa0c55ad015-66778899aabbccdd-01",
+        "tracestate": "bos=vip",
+        "envelope_trace_id": "9f86d081884c7d659a2feaa0c55ad015"
+      }
+    ]
+  }
+]

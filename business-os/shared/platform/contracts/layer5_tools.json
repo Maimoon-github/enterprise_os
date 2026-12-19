@@ -1,0 +1,712 @@
+[
+  {
+    "name": "platform_products_get",
+    "description": "Fetches a single canonical product record by product_id from the Layer 5 Business Platform. Use when you already have a product_id and need authoritative SKU, price, or inventory. Do not use to browse or filter the catalog; use platform_products_list instead.",
+    "side_effect": false,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_id"
+      ],
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "description": "Canonical product identifier from the Business Platform."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sku",
+        "title",
+        "price",
+        "currency",
+        "inventory_quantity",
+        "active"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Canonical product identifier."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock keeping unit code."
+        },
+        "title": {
+          "type": "string",
+          "description": "Product display title."
+        },
+        "price": {
+          "type": "string",
+          "description": "Unit price as a two-decimal string."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Three-letter ISO-4217 currency code."
+        },
+        "inventory_quantity": {
+          "type": "integer",
+          "description": "Available inventory units."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is active for sale."
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "not_found",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  },
+  {
+    "name": "platform_products_list",
+    "description": "Lists canonical products from the Layer 5 Business Platform with optional SKU or active-status filtering. Use when searching the product catalog without a product_id. Do not use when product_id is already known; use platform_products_get instead.",
+    "side_effect": false,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sku",
+        "active_only",
+        "limit"
+      ],
+      "properties": {
+        "sku": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional exact SKU filter, or null to return all SKUs."
+        },
+        "active_only": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Optional active flag filter, or null to include inactive items."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of products to return (enforced 1 to 100 in runtime)."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "count"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "description": "Matching canonical product summaries.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "sku",
+              "title",
+              "price",
+              "currency"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "count": {
+          "type": "integer",
+          "description": "Number of returned product records."
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "invalid_argument",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  },
+  {
+    "name": "platform_customers_get",
+    "description": "Retrieves an authoritative customer profile by customer_id including tags and TCPA SMS opt-in status. Use when resolving customer contact or consent details for an existing order. Do not use to mutate customer data or look up orders; use platform_orders_get instead.",
+    "side_effect": false,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id"
+      ],
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Canonical customer identifier from the Business Platform."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "email",
+        "full_name",
+        "phone",
+        "sms_opt_in",
+        "tags"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Canonical customer identifier."
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified customer email address."
+        },
+        "full_name": {
+          "type": "string",
+          "description": "Customer full display name."
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Customer phone number in E.164 format, or null if absent."
+        },
+        "sms_opt_in": {
+          "type": "boolean",
+          "description": "Authoritative TCPA SMS consent flag."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Segment tags such as vip, repeat, or b2b.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "not_found",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  },
+  {
+    "name": "platform_orders_get",
+    "description": "Retrieves one canonical order by order_id with financial status, fulfillment status, totals, and line items. Use when order_id is known from a webhook event or prior search. Do not use to search by order number or customer; use platform_orders_list instead.",
+    "side_effect": false,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Canonical order identifier from the Business Platform."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "order_number",
+        "customer_id",
+        "financial_status",
+        "fulfillment_status",
+        "currency",
+        "subtotal_price",
+        "tax_amount",
+        "shipping_amount",
+        "discount_amount",
+        "total_price",
+        "line_items"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Canonical order identifier."
+        },
+        "order_number": {
+          "type": "string",
+          "description": "Human-readable order number (e.g. #1001)."
+        },
+        "customer_id": {
+          "type": "string",
+          "description": "Canonical customer identifier."
+        },
+        "financial_status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "authorized",
+            "paid",
+            "partially_refunded",
+            "refunded",
+            "voided"
+          ],
+          "description": "Authoritative order financial status."
+        },
+        "fulfillment_status": {
+          "type": "string",
+          "enum": [
+            "unfulfilled",
+            "partial",
+            "fulfilled",
+            "restocked"
+          ],
+          "description": "Authoritative order fulfillment status."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Three-letter ISO-4217 currency code."
+        },
+        "subtotal_price": {
+          "type": "string",
+          "description": "Order subtotal before tax, shipping, and discounts as a decimal string."
+        },
+        "tax_amount": {
+          "type": "string",
+          "description": "Total tax amount as a decimal string."
+        },
+        "shipping_amount": {
+          "type": "string",
+          "description": "Total shipping charge as a decimal string."
+        },
+        "discount_amount": {
+          "type": "string",
+          "description": "Total discount amount applied to the order as a decimal string."
+        },
+        "total_price": {
+          "type": "string",
+          "description": "Net order total as a decimal string."
+        },
+        "line_items": {
+          "type": "array",
+          "description": "Ordered line items attached to this order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "product_id",
+              "sku",
+              "title",
+              "quantity",
+              "unit_price"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Canonical line item identifier."
+              },
+              "product_id": {
+                "type": "string",
+                "description": "Canonical product identifier."
+              },
+              "sku": {
+                "type": "string",
+                "description": "Line item SKU code."
+              },
+              "title": {
+                "type": "string",
+                "description": "Line item product title."
+              },
+              "quantity": {
+                "type": "integer",
+                "description": "Ordered item quantity."
+              },
+              "unit_price": {
+                "type": "string",
+                "description": "Per-unit price as a decimal string."
+              }
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "not_found",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  },
+  {
+    "name": "platform_orders_list",
+    "description": "Searches canonical orders filtered by customer_id, order_number, or status for support lookup and finance reconciliation. Use when order_id is not yet known. Do not use when order_id is known; use platform_orders_get instead.",
+    "side_effect": false,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer_id",
+        "order_number",
+        "financial_status",
+        "fulfillment_status",
+        "limit"
+      ],
+      "properties": {
+        "customer_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional customer identifier filter, or null."
+        },
+        "order_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional human-readable order number filter such as #1001, or null."
+        },
+        "financial_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pending",
+            "authorized",
+            "paid",
+            "partially_refunded",
+            "refunded",
+            "voided",
+            null
+          ],
+          "description": "Optional financial status filter, or null."
+        },
+        "fulfillment_status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "unfulfilled",
+            "partial",
+            "fulfilled",
+            "restocked",
+            null
+          ],
+          "description": "Optional fulfillment status filter, or null."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum number of orders to return (enforced 1 to 100 in runtime)."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "count"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "order_number",
+              "financial_status",
+              "fulfillment_status",
+              "total_price"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "order_number": {
+                "type": "string"
+              },
+              "financial_status": {
+                "type": "string"
+              },
+              "fulfillment_status": {
+                "type": "string"
+              },
+              "total_price": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "count": {
+          "type": "integer"
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "invalid_argument",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  },
+  {
+    "name": "platform_fulfillments_list",
+    "description": "Returns authoritative carrier tracking and delivery records attached to a specific order_id. Use when answering delivery tracking inquiries or confirming post-fulfillment review eligibility. Do not use to create or modify shipments.",
+    "side_effect": false,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Canonical order identifier whose fulfillments should be retrieved."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "fulfillments"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "fulfillments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status",
+              "tracking_company",
+              "tracking_number"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "tracking_company": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tracking_number": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "not_found",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  },
+  {
+    "name": "platform_refunds_propose",
+    "description": "Submits a HITL Tier-3 refund proposal against a paid order in the Layer 5 Business Platform without autonomous fund settlement. Use when a verified customer refund request needs executive approval. Do not use for order cancellations or direct disbursements.",
+    "side_effect": true,
+    "idempotent": true,
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "amount",
+        "currency",
+        "reason",
+        "idempotency_key"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "description": "Canonical order identifier to refund."
+        },
+        "amount": {
+          "type": "string",
+          "description": "Positive refund amount formatted as a two-decimal string (e.g. 45.00); must not exceed order total."
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "USD",
+            "EUR",
+            "GBP",
+            "CAD",
+            "AED"
+          ],
+          "description": "Three-letter ISO-4217 currency code matching the order currency."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Concise factual customer refund reason supplied for human approval."
+        },
+        "idempotency_key": {
+          "type": "string",
+          "description": "Stable caller-generated idempotency key; repeat calls with the same key return the existing proposal."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refund_id",
+        "order_id",
+        "amount",
+        "status",
+        "hitl_tier"
+      ],
+      "properties": {
+        "refund_id": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "pending_approval"
+          ]
+        },
+        "hitl_tier": {
+          "type": "string",
+          "enum": [
+            "T3"
+          ]
+        }
+      }
+    },
+    "errors": [
+      {
+        "code": "not_found",
+        "retryable": false
+      },
+      {
+        "code": "amount_exceeds_order_total",
+        "retryable": false
+      },
+      {
+        "code": "currency_mismatch",
+        "retryable": false
+      },
+      {
+        "code": "provider_timeout",
+        "retryable": true
+      }
+    ]
+  }
+]
