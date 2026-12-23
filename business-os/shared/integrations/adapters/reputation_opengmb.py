@@ -129,12 +129,8 @@ class OpenGmbAdapter(AgentAdapter):
                     payload_params[field] = wrapped
                     spotlighted_fields[field] = wrapped
 
-        eff_approval = (
-            approval_status
-            if approval_status is not None
-            else payload_params.get("approval_status")
-        )
-        eff_expired = approval_expired or bool(payload_params.get("approval_expired", False))
+        eff_approval = approval_status
+        eff_expired = approval_expired
 
         decision = evaluate_action(
             action,

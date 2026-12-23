@@ -119,12 +119,8 @@ class PostizAdapter(AgentAdapter):
     ) -> AdapterResult:
         """Enforce T2 draft/T4 block, idempotency, and dispatch via POST /public/v1/posts."""
         payload_params = dict(params)
-        eff_approval = (
-            approval_status
-            if approval_status is not None
-            else payload_params.get("approval_status")
-        )
-        eff_expired = approval_expired or bool(payload_params.get("approval_expired", False))
+        eff_approval = approval_status
+        eff_expired = approval_expired
 
         if action == "postiz.draft" and payload_params.get("type") == "now":
             if eff_expired:

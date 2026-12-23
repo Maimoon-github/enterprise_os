@@ -113,12 +113,8 @@ class ChopifyAdapter(AgentAdapter):
     ) -> AdapterResult:
         """Evaluate risk tier, attach UUID workdir on render, and dispatch."""
         payload_params = dict(params)
-        eff_approval = (
-            approval_status
-            if approval_status is not None
-            else payload_params.get("approval_status")
-        )
-        eff_expired = approval_expired or bool(payload_params.get("approval_expired", False))
+        eff_approval = approval_status
+        eff_expired = approval_expired
 
         decision = evaluate_action(
             action,
