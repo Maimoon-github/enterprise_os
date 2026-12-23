@@ -4,6 +4,12 @@ Root path: /home/maimoon_amin/Antigravity code/enterprise_os
 
 ────────────────────────────────────────────────────────────────────────────────
 
+├── 📁 .github/
+│   └── 📁 agents/
+│       ├── 📝 code-reviewer-qa-specialist.agent.md
+│       ├── 📝 orchestrator-technical-coordinator.agent.md
+│       ├── 📝 research-analyst-technical-architect.agent.md
+│       └── 📝 software-engineer-coding-specialist.agent.md
 ├── 📁 MD Docs/
 │   ├── 📁 agents/
 │   │   ├── 📁 finance/
@@ -42,26 +48,100 @@ Root path: /home/maimoon_amin/Antigravity code/enterprise_os
 │   │   │   │   │   └── 📝 worklog.md
 │   │   │   │   ├── 📝 File Tree - chopify.md
 │   │   │   │   └── 📝 cos-marketing-chopify-rnd-execution-prompt.md
-│   │   │   └── 📁 postiz/
-│   │   │       ├── 📁 cos-postiz-review/
+│   │   │   ├── 📁 postiz/
+│   │   │   │   ├── 📁 cos-postiz-review/
+│   │   │   │   │   ├── 📝 gap-risk-dependency-analysis.md
+│   │   │   │   │   ├── 📝 integration-assessment.md
+│   │   │   │   │   ├── 📝 marketing-architecture-mapping.md
+│   │   │   │   │   ├── 📝 project-inspection.md
+│   │   │   │   │   ├── 📝 review-report.md
+│   │   │   │   │   ├── 📝 source-comprehension.md
+│   │   │   │   │   └── 📝 worklog.md
+│   │   │   │   ├── 📝 File Tree - postiz.md
+│   │   │   │   └── 📝 cos-marketing-postiz-rnd-execution-prompt.md
+│   │   │   └── 📝 Chief-of-Staff & Marketing Agent Master R&D Review.md
+│   │   ├── 📁 receptionist/
+│   │   │   ├── 📁 cos-receptionist-review/
+│   │   │   │   ├── 📝 gap-risk-dependency-analysis.md
+│   │   │   │   ├── 📝 integration-assessment.md
+│   │   │   │   ├── 📝 project-inspection.md
+│   │   │   │   ├── 📝 receptionist-architecture-mapping.md
+│   │   │   │   ├── 📝 review-report.md
+│   │   │   │   ├── 📝 source-comprehension.md
+│   │   │   │   └── 📝 worklog.md
+│   │   │   ├── 📝 Chief-of-Staff & Receptionist Agent Master R&D Review.md
+│   │   │   ├── 📝 File Tree - receptionist.md
+│   │   │   └── 📝 cos-receptionist-rnd-execution-prompt.md
+│   │   ├── 📁 reputation/
+│   │   │   ├── 📁 cos-reputation-review/
+│   │   │   │   ├── 📝 gap-risk-dependency-analysis.md
+│   │   │   │   ├── 📝 integration-assessment.md
+│   │   │   │   ├── 📝 project-inspection.md
+│   │   │   │   ├── 📝 reputation-architecture-mapping.md
+│   │   │   │   ├── 📝 review-report.md
+│   │   │   │   ├── 📝 source-comprehension.md
+│   │   │   │   └── 📝 worklog.md
+│   │   │   ├── 📝 Chief-of-Staff & Reputation Agent Master R&D Review.md
+│   │   │   ├── 📝 File Tree - reputation.md
+│   │   │   └── 📝 cos-reputation-rnd-execution-prompt.md
+│   │   ├── 📁 research/
+│   │   │   ├── 📁 compete/
+│   │   │   │   ├── 📁 cos-research-compete-review/
+│   │   │   │   │   ├── 📝 gap-risk-dependency-analysis.md
+│   │   │   │   │   ├── 📝 integration-assessment.md
+│   │   │   │   │   ├── 📝 project-inspection.md
+│   │   │   │   │   ├── 📝 research-architecture-mapping.md
+│   │   │   │   │   ├── 📝 review-report.md
+│   │   │   │   │   ├── 📝 source-comprehension.md
+│   │   │   │   │   └── 📝 worklog.md
+│   │   │   │   ├── 📝 Chief-of-Staff & Research (Compete) Agent Master R&D Review.md
+│   │   │   │   ├── 📝 File Tree - compete.md
+│   │   │   │   └── 📝 cos-research-compete-rnd-execution-prompt.md
+│   │   │   └── 📁 gpt-researcher/
+│   │   │       ├── 📁 cos-research-gpt-researcher-review/
 │   │   │       │   ├── 📝 gap-risk-dependency-analysis.md
 │   │   │       │   ├── 📝 integration-assessment.md
-│   │   │       │   ├── 📝 marketing-architecture-mapping.md
 │   │   │       │   ├── 📝 project-inspection.md
+│   │   │       │   ├── 📝 research-architecture-mapping.md
 │   │   │       │   ├── 📝 review-report.md
 │   │   │       │   ├── 📝 source-comprehension.md
 │   │   │       │   └── 📝 worklog.md
-│   │   │       ├── 📝 File Tree - postiz.md
-│   │   │       └── 📝 cos-marketing-postiz-rnd-execution-prompt.md
-│   │   ├── 📁 receptionist/
-│   │   ├── 📁 reputation/
-│   │   ├── 📁 research/
+│   │   │       ├── 📝 Chief-of-Staff & Research (GPT-Researcher) Agent Master R&D Review.md
+│   │   │       ├── 📝 File Tree - gpt-researcher.md
+│   │   │       └── 📝 cos-research-gpt-researcher-rnd-execution-prompt.md
 │   │   ├── 📁 sales/
+│   │   │   ├── 📁 cos-sales-review/
+│   │   │   │   ├── 📝 gap-risk-dependency-analysis.md
+│   │   │   │   ├── 📝 integration-assessment.md
+│   │   │   │   ├── 📝 project-inspection.md
+│   │   │   │   ├── 📝 review-report.md
+│   │   │   │   ├── 📝 sales-architecture-mapping.md
+│   │   │   │   ├── 📝 source-comprehension.md
+│   │   │   │   └── 📝 worklog.md
+│   │   │   ├── 📝 Chief-of-Staff & Sales Agent Master R&D Review.md
+│   │   │   ├── 📝 File Tree - sales.md
+│   │   │   └── 📝 cos-sales-rnd-execution-prompt.md
 │   │   └── 📁 support/
+│   │       ├── 📁 cos-support-review/
+│   │       │   ├── 📝 gap-risk-dependency-analysis.md
+│   │       │   ├── 📝 integration-assessment.md
+│   │       │   ├── 📝 project-inspection.md
+│   │       │   ├── 📝 review-report.md
+│   │       │   ├── 📝 source-comprehension.md
+│   │       │   ├── 📝 support-architecture-mapping.md
+│   │       │   └── 📝 worklog.md
+│   │       ├── 📝 Chief-of-Staff & Support Agent Master R&D Review.md
+│   │       ├── 📝 File Tree - support.md
+│   │       └── 📝 cos-support-rnd-execution-prompt.md
 │   ├── 📝 Agents info.md
 │   ├── 📝 Recommended architecture.md
 │   └── 📝 Verified Open-Source Repository Shortlist.md
 ├── 📁 business-os/
+│   ├── 📁 .pytest_cache/
+│   │   ├── 📁 v/
+│   │   ├── ⚙️ .gitignore
+│   │   ├── 📄 CACHEDIR.TAG
+│   │   └── 📝 README.md
 │   ├── 📁 agents/
 │   │   ├── 📁 finance/
 │   │   │   ├── 📁 OpenBooks/
@@ -21677,21 +21757,116 @@ Root path: /home/maimoon_amin/Antigravity code/enterprise_os
 │   │       ├── ⚙️ .gitkeep
 │   │       └── 📝 README.md
 │   ├── 📁 chief-of-staff/
-│   │   └── ⚙️ .gitkeep
+│   │   ├── 📁 tests/
+│   │   │   └── 🐍 test_cos_phase4.py
+│   │   ├── ⚙️ .gitkeep
+│   │   ├── 🐍 __init__.py
+│   │   ├── 🐍 app.py
+│   │   ├── 🐍 reverse_mcp.py
+│   │   └── 🐍 router.py
 │   ├── 📁 dashboard/
 │   │   └── ⚙️ .gitkeep
 │   ├── 📁 infrastructure/
-│   │   └── ⚙️ .gitkeep
+│   │   ├── 📁 compose/
+│   │   │   ├── ⚙️ core.yml
+│   │   │   └── ⚙️ dashboard.yml
+│   │   ├── 📁 scripts/
+│   │   │   ├── 📄 check_host_prereqs.sh
+│   │   │   └── 🐍 verify_phase0.py
+│   │   ├── ⚙️ .env.example
+│   │   ├── ⚙️ .gitkeep
+│   │   ├── 📝 AGENT_EXECUTION_PLAYBOOK.md
+│   │   ├── 📝 PORT_REGISTRY.md
+│   │   └── ⚙️ REPO_PROVENANCE.yaml
 │   ├── 📁 shared/
+│   │   ├── 📁 .pytest_cache/
+│   │   │   ├── 📁 v/
+│   │   │   ├── ⚙️ .gitignore
+│   │   │   ├── 📄 CACHEDIR.TAG
+│   │   │   └── 📝 README.md
 │   │   ├── 📁 events/
-│   │   │   └── ⚙️ .gitkeep
+│   │   │   ├── 📁 tests/
+│   │   │   │   └── 🐍 test_redis_streams.py
+│   │   │   ├── ⚙️ .gitkeep
+│   │   │   ├── 🐍 __init__.py
+│   │   │   ├── 🐍 consumer.py
+│   │   │   └── 🐍 streams.py
 │   │   ├── 📁 integrations/
-│   │   │   └── ⚙️ .gitkeep
-│   │   └── 📁 knowledge/
-│   │       └── ⚙️ .gitkeep
+│   │   │   ├── 📁 adapters/
+│   │   │   │   ├── 🐍 __init__.py
+│   │   │   │   ├── 🐍 finance_openbooks.py
+│   │   │   │   ├── 🐍 marketing_chopify.py
+│   │   │   │   ├── 🐍 marketing_gptopia.py
+│   │   │   │   ├── 🐍 marketing_postiz.py
+│   │   │   │   ├── 🐍 reputation_opengmb.py
+│   │   │   │   ├── 🐍 support_chattermate.py
+│   │   │   │   └── 🐍 support_zendesk.py
+│   │   │   ├── 📁 schemas/
+│   │   │   │   ├── 🐍 __init__.py
+│   │   │   │   ├── 🐍 business_platform.py
+│   │   │   │   └── 🐍 shopify_normalizer.py
+│   │   │   ├── 📁 security/
+│   │   │   │   ├── 🐍 __init__.py
+│   │   │   │   ├── 🐍 http_client.py
+│   │   │   │   ├── 🐍 risk_gate.py
+│   │   │   │   ├── 🐍 secrets.py
+│   │   │   │   └── 🐍 spotlighting.py
+│   │   │   ├── 📁 tests/
+│   │   │   │   ├── 📁 golden/
+│   │   │   │   │   └── ⚙️ business_platform_schemas.json
+│   │   │   │   ├── 🐍 test_business_platform_schemas.py
+│   │   │   │   ├── 🐍 test_phase3_integrations.py
+│   │   │   │   ├── 🐍 test_phase5_adapters_a.py
+│   │   │   │   ├── 🐍 test_phase5_adapters_b.py
+│   │   │   │   └── 🐍 test_shopify_normalizer.py
+│   │   │   ├── ⚙️ .gitkeep
+│   │   │   ├── 🐍 __init__.py
+│   │   │   └── 🐍 base.py
+│   │   ├── 📁 knowledge/
+│   │   │   ├── 📁 alembic/
+│   │   │   │   ├── 📁 versions/
+│   │   │   │   │   └── 🐍 0001_phase2_core_schema.py
+│   │   │   │   ├── 🐍 env.py
+│   │   │   │   └── 📄 script.py.mako
+│   │   │   ├── 📁 tests/
+│   │   │   │   ├── 🐍 test_postgres_state.py
+│   │   │   │   └── 🐍 test_qdrant_acl.py
+│   │   │   ├── ⚙️ .gitkeep
+│   │   │   ├── 🐍 __init__.py
+│   │   │   ├── ⚙️ alembic.ini
+│   │   │   ├── 🐍 postgres_db.py
+│   │   │   ├── 🐍 postgres_models.py
+│   │   │   ├── 🐍 qdrant_acl.py
+│   │   │   └── 🐍 qdrant_bootstrap.py
+│   │   ├── 📁 platform/
+│   │   │   ├── 📁 contracts/
+│   │   │   │   ├── 📝 LAYER5_CONTRACT_SPEC.md
+│   │   │   │   ├── ⚙️ layer5_handoff_contract.json
+│   │   │   │   ├── ⚙️ layer5_routing_table.json
+│   │   │   │   ├── ⚙️ layer5_sample_envelopes.json
+│   │   │   │   ├── ⚙️ layer5_tools.json
+│   │   │   │   ├── ⚙️ layer5_topology.json
+│   │   │   │   └── ⚙️ layer5_traceparent_cases.json
+│   │   │   ├── 📁 platform_sim/
+│   │   │   │   ├── 🐍 __init__.py
+│   │   │   │   ├── 🐍 db.py
+│   │   │   │   ├── 🐍 fixtures.py
+│   │   │   │   ├── 🐍 security.py
+│   │   │   │   └── 🐍 simulator.py
+│   │   │   ├── 📁 tests/
+│   │   │   │   ├── 🐍 test_platform_fault_injection.py
+│   │   │   │   └── 🐍 test_platform_phase1.py
+│   │   │   └── 🐳 Dockerfile
+│   │   ├── 📁 policies/
+│   │   │   ├── 📝 SECURITY_BOUNDARIES.md
+│   │   │   ├── 📝 STATE_AND_MEMORY_CONTRACT.md
+│   │   │   └── ⚙️ hitl_risk_tiers.yaml
+│   │   ├── ⚙️ pyproject.toml
+│   │   └── 📄 uv.lock
 │   ├── ⚙️ .gitignore
 │   ├── 📝 README.md
 │   └── ⚙️ docker-compose.yml
+├── 📝 ENTERPRISE_OS_STRATEGY_AND_EXECUTION_PLAN.md
 ├── 📄 File Tree - agents
 ├── 📝 File Tree - enterprise_os.md
 ├── 📝 README.md
