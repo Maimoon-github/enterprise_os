@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import StatusBadge from '@/components/StatusBadge';
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -21,6 +22,15 @@ export default function Sidebar() {
           Chief of Staff
           <span>Business OS Control Plane</span>
         </div>
+        <button
+          type="button"
+          className="search-launch-button"
+          onClick={() => window.dispatchEvent(new Event('cos:open-palette'))}
+          aria-label="Open command palette"
+        >
+          <span className="search-launch-label">Search / Launch…</span>
+          <kbd className="kbd">⌘K</kbd>
+        </button>
         <nav>
           <ul className="sidebar-nav">
             {navItems.map((item) => (
@@ -36,8 +46,11 @@ export default function Sidebar() {
           </ul>
         </nav>
       </div>
-      <div className="footer-badge">
-        cos-mesh only
+      <div className="sidebar-footer">
+        <StatusBadge />
+        <div className="footer-badge">
+          cos-mesh only
+        </div>
       </div>
     </aside>
   );
