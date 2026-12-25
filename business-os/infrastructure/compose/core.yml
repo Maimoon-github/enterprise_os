@@ -89,8 +89,43 @@ services:
     profiles:
       - core
 
+  chief-of-staff:
+    build:
+      context: ../..
+      dockerfile: chief-of-staff/Dockerfile
+    container_name: business-os-chief-of-staff
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18000:8000"
+    environment:
+      SHOPIFY_WEBHOOK_SECRET: ${SHOPIFY_WEBHOOK_SECRET:-local-dev-webhook-secret}
+      POSTGRES_URL: ${POSTGRES_URL:-postgresql+psycopg://cos_admin:change_me_local_dev@shared-postgres:5432/business_os}
+      QDRANT_URL: http://shared-qdrant:6333
+      REDIS_URL: redis://shared-redis:6379/0
+    networks:
+      - cos-core
+      - cos-mesh
+    mem_limit: 384m
+    depends_on:
+      shared-postgres:
+        condition: service_healthy
+      shared-qdrant:
+        condition: service_healthy
+      shared-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    profiles:
+      - core
+
 networks:
   cos-core:
+    driver: bridge
+  cos-mesh:
     driver: bridge
 volumes:
   shared_postgres_data:

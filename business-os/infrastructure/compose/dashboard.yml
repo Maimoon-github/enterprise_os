@@ -1,7 +1,12 @@
 services:
   dashboard:
-    image: node:22-alpine
-    command: ["sh", "-c", "echo 'dashboard placeholder — implemented in Phase 6' && sleep infinity"]
+    build:
+      context: ../../dashboard
+      dockerfile: Dockerfile
+    container_name: business-os-dashboard
+    restart: unless-stopped
+    environment:
+      COS_API_URL: http://chief-of-staff:8000
     ports:
       - "127.0.0.1:13000:3000"
     networks:
