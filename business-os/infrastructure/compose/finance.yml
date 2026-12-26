@@ -36,6 +36,10 @@ services:
       HTTP_PORT: 3000
       EXTRACTION_PROVIDER: deterministic
       QUEUE_PROVIDER: in-process
+      STORAGE_PROVIDER: local
+      STORAGE_LOCAL_PATH: /tmp/openbooks-storage
+      EMAIL_PROVIDER: log
+      EMAIL_FROM_ADDRESS: noreply@openbooks.local
       SESSION_SECRET: dev-only-change-me-0123456789abcdef0123456789abcdef
       SECRETS_ENCRYPTION_KEY: dev-only-change-me-fedcba9876543210fedcba9876543210
     mem_limit: 1024m
