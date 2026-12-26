@@ -40,22 +40,37 @@ def _verify_shopify_hmac(secret: str, body: bytes, signature: Optional[str]) -> 
     return hmac.compare_digest(signature, expected)
 
 
-def _probe_port(port: int, timeout: float = 0.25) -> bool:
-    """Probe if a TCP port is reachable on localhost or host.docker.internal."""
-    for host in ("127.0.0.1", "host.docker.internal"):
+def _probe_port(
+    port: int,
+    service_target: Optional[tuple[str, int]] = None,
+    timeout: float = 0.25,
+) -> bool:
+    """Probe if a TCP port is reachable via cos-mesh service DNS, localhost, or host.docker.internal."""
+    targets: list[tuple[str, int]] = []
+    if service_target is not None:
+        targets.append(service_target)
+    targets.extend((host, port) for host in ("127.0.0.1", "host.docker.internal"))
+    for host, target_port in targets:
         try:
-            with socket.create_connection((host, port), timeout=timeout):
+            with socket.create_connection((host, target_port), timeout=timeout):
                 return True
         except OSError:
             continue
     return False
 
 
-def _probe_ports_parallel(ports: list[int]) -> list[bool]:
-    """Probe multiple ports in parallel."""
+def _probe_agents_parallel(
+    agents: list[dict[str, object]],
+) -> list[bool]:
+    """Probe multiple agent endpoints in parallel."""
+    def _check(agent: dict[str, object]) -> bool:
+        svc = agent.get("service_host")
+        cport = agent.get("container_port")
+        service_target = (str(svc), int(cport)) if svc and cport else None
+        return _probe_port(int(agent["port"]), service_target=service_target)
+
     with ThreadPoolExecutor(max_workers=10) as executor:
-        results = list(executor.map(_probe_port, ports))
-    return results
+        return list(executor.map(_check, agents))
 
 
 def _parse_optional_now(now_raw: Optional[str]) -> Optional[datetime]:
@@ -195,6 +210,8 @@ def create_app(
             "profile": "finance",
             "ui_url": "http://127.0.0.1:18100",
             "port": 18100,
+            "service_host": "openbooks-web",
+            "container_port": 80,
         },
         {
             "id": "chattermate-chat",
@@ -203,6 +220,8 @@ def create_app(
             "profile": "support",
             "ui_url": "http://127.0.0.1:18200",
             "port": 18200,
+            "service_host": "chattermate-ui",
+            "container_port": 3000,
         },
         {
             "id": "opengmb",
@@ -211,6 +230,8 @@ def create_app(
             "profile": "reputation",
             "ui_url": "http://127.0.0.1:18300",
             "port": 18300,
+            "service_host": "opengmb-web",
+            "container_port": 3000,
         },
         {
             "id": "chopify",
@@ -219,6 +240,8 @@ def create_app(
             "profile": "marketing",
             "ui_url": "http://127.0.0.1:18410",
             "port": 18410,
+            "service_host": "chopify",
+            "container_port": 8765,
         },
         {
             "id": "postiz",
@@ -227,6 +250,8 @@ def create_app(
             "profile": "marketing",
             "ui_url": "http://127.0.0.1:18400",
             "port": 18400,
+            "service_host": "postiz-app",
+            "container_port": 5000,
         },
         {
             "id": "agentsdr",
@@ -235,6 +260,8 @@ def create_app(
             "profile": "sales",
             "ui_url": "http://127.0.0.1:18500",
             "port": 18500,
+            "service_host": "agentsdr-app",
+            "container_port": 3000,
         },
         {
             "id": "inbox-zero",
@@ -243,6 +270,8 @@ def create_app(
             "profile": "inbox",
             "ui_url": "http://127.0.0.1:18600",
             "port": 18600,
+            "service_host": "inbox-zero-web",
+            "container_port": 3000,
         },
         {
             "id": "lobbystack",
@@ -251,6 +280,8 @@ def create_app(
             "profile": "receptionist",
             "ui_url": "http://127.0.0.1:18700",
             "port": 18700,
+            "service_host": "lobbystack-admin",
+            "container_port": 3000,
         },
         {
             "id": "compete",
@@ -259,6 +290,8 @@ def create_app(
             "profile": "research",
             "ui_url": "http://127.0.0.1:18801",
             "port": 18801,
+            "service_host": "compete-ui",
+            "container_port": 3000,
         },
         {
             "id": "gpt-researcher",
@@ -267,14 +300,15 @@ def create_app(
             "profile": "research",
             "ui_url": "http://127.0.0.1:18811",
             "port": 18811,
+            "service_host": "gptr-ui",
+            "container_port": 3000,
         },
     ]
 
     @app.get("/api/v1/agents/status")
     def get_agents_status():
         """Probe live TCP reachability for all 10 canonical isolated agents."""
-        ports = [int(agent["port"]) for agent in CANONICAL_AGENTS]
-        statuses = _probe_ports_parallel(ports)
+        statuses = _probe_agents_parallel(CANONICAL_AGENTS)
         return [
             {
                 "id": agent["id"],

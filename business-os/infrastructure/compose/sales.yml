@@ -10,7 +10,9 @@ services:
     volumes:
       - agentsdr_postgres_data:/var/lib/postgresql
     networks:
-      - net-sales
+      net-sales:
+        aliases:
+          - db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U agentsdr -d agentsdr"]
       interval: 10s
@@ -28,10 +30,10 @@ services:
       - "127.0.0.1:18500:3000"
     environment:
       APP_URL: http://localhost:18500
-      DATABASE_URL: postgresql://agentsdr:${AGENTSDR_DB_PASSWORD:-changeme-postgres-password}@agentsdr-db:5432/agentsdr
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-secret}
-      INTEGRATION_CREDENTIALS_KEY: ${INTEGRATION_CREDENTIALS_KEY:-dev-integration-key}
-      UNSUBSCRIBE_SECRET: ${UNSUBSCRIBE_SECRET:-dev-unsubscribe-secret}
+      POSTGRES_PASSWORD: ${AGENTSDR_DB_PASSWORD:-changeme-postgres-password}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-changeme-better-auth-secret-0000000000000000000000}
+      INTEGRATION_CREDENTIALS_KEY: ${INTEGRATION_CREDENTIALS_KEY:-changeme-integration-credentials-key-000000000000}
+      UNSUBSCRIBE_SECRET: ${UNSUBSCRIBE_SECRET:-changeme-unsubscribe-secret-00000000000000000000000}
       AUTH_SIGNUP: invite-only
       DB_POOL_MAX: 8
     mem_limit: 1536m
