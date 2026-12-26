@@ -10,6 +10,7 @@ import sys
 
 from fastapi.testclient import TestClient
 import pytest
+import httpx
 
 _COS_DIR = Path(__file__).resolve().parents[1]
 _SHARED_DIR = _COS_DIR.parent / "shared"
@@ -19,6 +20,8 @@ for _p in (str(_COS_DIR), str(_SHARED_DIR)):
 
 from app import create_app
 from integrations.base import generate_traceparent, validate_traceparent
+from integrations.adapters.finance_openbooks import OpenBooksAdapter
+from integrations.security import SecretValue
 from router import ChiefOfStaffOrchestrator
 
 
@@ -382,3 +385,55 @@ def test_agents_status_endpoint():
         assert isinstance(agent["online"], bool)
         assert agent["start_cmd"] == f"docker compose --profile {agent['profile']} up -d"
         assert agent["ui_url"].startswith("http://127.0.0.1:")
+
+
+def test_order_paid_dispatches_openbooks_adapter():
+    # Capture HTTP requests made by the adapter
+    captured = []
+    
+    def mock_handler(request):
+        captured.append(request)
+        return httpx.Response(200, json={"ok": True})
+    
+    # Create a mock OpenBooksAdapter
+    adapter = OpenBooksAdapter(
+        api_key=SecretValue("obk_test"),
+        transport=httpx.MockTransport(mock_handler)
+    )
+    
+    orch = ChiefOfStaffOrchestrator(finance_adapter=adapter)
+    
+    # Test order.paid event with finance adapter
+    result = orch.route_event(
+        "order.paid",
+        {"order_id": "ORD-1001", "total_cents": 4900},
+        idempotency_key="test-idem-1",
+    )
+    
+    assert result["status"] == "routed"
+    assert result["decision"] == "allowed"
+    assert result["agent"] == "finance"
+    assert result["action"] == "journal.propose"
+    assert result["risk_tier"] == "T1"
+    
+    # Verify HTTP request was made
+    assert len(captured) == 1
+    assert captured[0].method == "POST"
+    assert captured[0].url.path == "/mcp"
+    assert json.loads(captured[0].content)["action"] == "journal.propose"
+    assert captured[0].headers["idempotency-key"] == "test-idem-1"
+    assert captured[0].headers["traceparent"] == result["traceparent"]
+    assert captured[0].headers["authorization"] == "Bearer obk_test"
+    
+    # Verify adapter result is included in response
+    assert "adapter_result" in result
+    assert result["adapter_result"]["ok"] is True
+    
+    # Verify audit log entry includes adapter result
+    audit_log = orch.audit_log
+    assert len(audit_log) > 0
+    last_entry = audit_log[-1]
+    assert last_entry["agent"] == "finance"
+    assert last_entry["action"] == "journal.propose"
+    assert "adapter_result" in last_entry
+    assert last_entry["adapter_result"]["ok"] is True

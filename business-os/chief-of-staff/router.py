@@ -71,13 +71,14 @@ class OpenLoopRecord(BaseModel):
 class ChiefOfStaffOrchestrator:
     """Thread-safe in-memory orchestrator for Chief of Staff routing and HITL gates."""
 
-    def __init__(self) -> None:
+    def __init__(self, finance_adapter: Any | None = None) -> None:
         self.workflows: Dict[str, WorkflowRecord] = {}
         self.approvals: Dict[str, ApprovalRecord] = {}
         self.open_loops: Dict[str, OpenLoopRecord] = {}
         self.audit_log: List[Dict[str, Any]] = []
         self._idempotency_seen: Dict[str, str] = {}
         self._lock = RLock()
+        self.finance_adapter = finance_adapter
 
     def _append_audit(self, entry: Dict[str, Any]) -> None:
         immutable = dict(entry)
@@ -171,10 +172,29 @@ class ChiefOfStaffOrchestrator:
             traceparent=traceparent,
         )
         workflow_id = str(uuid.uuid4())
+        
+        # If we have a finance adapter and the gate allows it, execute the journal proposal
+        adapter_result = None
+        if gate.allowed and self.finance_adapter is not None:
+            adapter_result = self.finance_adapter.execute_command(
+                action="journal.propose",
+                params=payload,
+                idempotency_key=idempotency_key,
+                traceparent=traceparent,
+            )
+            
+            # Update workflow status based on adapter result
+            if adapter_result.ok:
+                workflow_status = "completed"
+            else:
+                workflow_status = "failed"
+        else:
+            workflow_status = "completed" if gate.allowed else "paused"
+
         workflow = WorkflowRecord(
             id=workflow_id,
             event_type=event_type,
-            status="completed" if gate.allowed else "paused",
+            status=workflow_status,
             traceparent=traceparent,
             idempotency_key=idempotency_key,
             steps=[
@@ -190,19 +210,32 @@ class ChiefOfStaffOrchestrator:
             updated_at=now,
         )
         self.workflows[workflow_id] = workflow
-        self._append_audit(
-            {
-                "event_type": event_type,
-                "idempotency_key": idempotency_key,
-                "traceparent": traceparent,
-                "workflow_id": workflow_id,
-                "agent": "finance",
-                "action": "journal.propose",
-                "risk_tier": gate.tier,
-                "decision": gate.status,
+        
+        # Build audit log entry
+        audit_entry = {
+            "event_type": event_type,
+            "idempotency_key": idempotency_key,
+            "traceparent": traceparent,
+            "workflow_id": workflow_id,
+            "agent": "finance",
+            "action": "journal.propose",
+            "risk_tier": gate.tier,
+            "decision": gate.status,
+        }
+        
+        # Add adapter result to audit log if available
+        if adapter_result is not None:
+            adapter_result_payload = {
+                "ok": adapter_result.ok,
+                "status": adapter_result.status,
+                "error": adapter_result.error,
+                "retryable": adapter_result.retryable,
             }
-        )
-        return {
+            audit_entry["adapter_result"] = adapter_result_payload
+            
+        self._append_audit(audit_entry)
+        
+        result = {
             "status": "routed",
             "decision": gate.status,
             "agent": "finance",
@@ -211,6 +244,12 @@ class ChiefOfStaffOrchestrator:
             "workflow_id": workflow_id,
             "traceparent": traceparent,
         }
+        
+        # Add adapter result to the response if available
+        if adapter_result is not None:
+            result["adapter_result"] = adapter_result_payload
+            
+        return result
 
     def _route_order_fulfilled(
         self,

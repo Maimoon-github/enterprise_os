@@ -12,9 +12,54 @@ services:
       MYSQL_ROOT_PASSWORD: change-me-root
     volumes:
       - openbooks_mysql_data:/var/lib/mysql
+      - ../../agents/finance/OpenBooks/docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pchange-me-root"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
     networks:
       - net-finance
     mem_limit: 1024m
+    profiles:
+      - finance
+
+  openbooks-migrate:
+    build:
+      context: ../../agents/finance/OpenBooks
+      target: runtime
+    image: openbooks:local
+    container_name: openbooks-migrate
+    init: true
+    restart: "no"
+    healthcheck:
+      disable: true
+    environment:
+      NODE_ENV: production
+      LOG_SINK: stdout
+      OPENBOOKS_ROLE: migrate
+      DATABASE_HOST: openbooks-mysql
+      DATABASE_PORT: 3306
+      DATABASE_NAME: openbooks
+      DATABASE_USER: openbooks_app
+      DATABASE_PASSWORD: change-me-app
+      DATABASE_MIGRATOR_USER: openbooks_migrator
+      DATABASE_MIGRATOR_PASSWORD: change-me-migrator
+      EXTRACTION_PROVIDER: deterministic
+      QUEUE_PROVIDER: in-process
+      STORAGE_PROVIDER: local
+      STORAGE_LOCAL_PATH: /tmp/openbooks-storage
+      EMAIL_PROVIDER: log
+      EMAIL_FROM_ADDRESS: noreply@openbooks.local
+      SESSION_SECRET: dev-only-change-me-0123456789abcdef0123456789abcdef
+      SECRETS_ENCRYPTION_KEY: dev-only-change-me-fedcba9876543210fedcba9876543210
+    depends_on:
+      openbooks-mysql:
+        condition: service_healthy
+    mem_limit: 512m
+    networks:
+      - net-finance
     profiles:
       - finance
 
@@ -24,10 +69,13 @@ services:
       target: runtime
     image: openbooks:local
     container_name: openbooks-api
+    init: true
     restart: unless-stopped
     ports:
       - "127.0.0.1:18101:3000"
     environment:
+      NODE_ENV: production
+      OPENBOOKS_ROLE: api
       DATABASE_HOST: openbooks-mysql
       DATABASE_PORT: 3306
       DATABASE_NAME: openbooks
@@ -42,12 +90,50 @@ services:
       EMAIL_FROM_ADDRESS: noreply@openbooks.local
       SESSION_SECRET: dev-only-change-me-0123456789abcdef0123456789abcdef
       SECRETS_ENCRYPTION_KEY: dev-only-change-me-fedcba9876543210fedcba9876543210
+    depends_on:
+      openbooks-migrate:
+        condition: service_completed_successfully
     mem_limit: 1024m
     networks:
       net-finance:
         aliases:
           - api
       cos-mesh: {}
+    profiles:
+      - finance
+
+  openbooks-worker:
+    build:
+      context: ../../agents/finance/OpenBooks
+      target: runtime
+    image: openbooks:local
+    container_name: openbooks-worker
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    environment:
+      NODE_ENV: production
+      OPENBOOKS_ROLE: worker
+      DATABASE_HOST: openbooks-mysql
+      DATABASE_PORT: 3306
+      DATABASE_NAME: openbooks
+      DATABASE_USER: openbooks_app
+      DATABASE_PASSWORD: change-me-app
+      EXTRACTION_PROVIDER: deterministic
+      QUEUE_PROVIDER: in-process
+      STORAGE_PROVIDER: local
+      STORAGE_LOCAL_PATH: /tmp/openbooks-storage
+      EMAIL_PROVIDER: log
+      EMAIL_FROM_ADDRESS: noreply@openbooks.local
+      SESSION_SECRET: dev-only-change-me-0123456789abcdef0123456789abcdef
+      SECRETS_ENCRYPTION_KEY: dev-only-change-me-fedcba9876543210fedcba9876543210
+    depends_on:
+      openbooks-migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m
+    networks:
+      - net-finance
     profiles:
       - finance
 
