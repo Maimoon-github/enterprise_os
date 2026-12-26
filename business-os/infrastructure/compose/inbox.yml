@@ -55,6 +55,8 @@ services:
       REDIS_HTTP_TOKEN: dev_token
       GOOGLE_CLIENT_ID: dev-google-client-id
       GOOGLE_CLIENT_SECRET: dev-google-client-secret
+      GOOGLE_PUBSUB_TOPIC_NAME: projects/dev-local/topics/inbox-zero
+      INTERNAL_API_KEY: dev-internal-api-key-0123456789abcdef
       EMAIL_ENCRYPT_SECRET: 0123456789abcdef0123456789abcdef
       EMAIL_ENCRYPT_SALT: 0123456789abcdef
       AUTH_SECRET: dev-auth-secret-0123456789abcdef

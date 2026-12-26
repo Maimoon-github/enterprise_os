@@ -44,8 +44,10 @@ services:
       SECRETS_ENCRYPTION_KEY: dev-only-change-me-fedcba9876543210fedcba9876543210
     mem_limit: 1024m
     networks:
-      - net-finance
-      - cos-mesh
+      net-finance:
+        aliases:
+          - api
+      cos-mesh: {}
     profiles:
       - finance
 
