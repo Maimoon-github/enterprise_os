@@ -35,10 +35,39 @@ services:
       - research
     restart: unless-stopped
 
-  # Compete service (pending upstream Dockerfile & COMPETE_API_HOST=0.0.0.0)
-  # ports:
-  #   - "127.0.0.1:18800:8000"
-  #   - "127.0.0.1:18801:3000"
+  compete-api:
+    build:
+      context: ../../agents/research/compete
+      dockerfile: Dockerfile
+    image: compete-api:local
+    container_name: compete-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18800:8000"
+    networks:
+      - net-research
+      - cos-mesh
+    mem_limit: 768m
+    profiles:
+      - research
+
+  compete-ui:
+    build:
+      context: ../../agents/research/compete/web
+      dockerfile: Dockerfile
+    image: compete-ui:local
+    container_name: compete-ui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18801:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://127.0.0.1:18800"
+    networks:
+      - net-research
+      - cos-mesh
+    mem_limit: 512m
+    profiles:
+      - research
 
 networks:
   net-research:

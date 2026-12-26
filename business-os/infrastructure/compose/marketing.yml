@@ -112,18 +112,21 @@ services:
     profiles:
       - marketing
 
-  # chopify - pending upstream Dockerfile and 0.0.0.0 bind fix
-  # chopify:
-  #   image: ghcr.io/kandid-ai/chopify:latest
-  #   container_name: chopify
-  #   restart: unless-stopped
-  #   ports:
-  #     - "127.0.0.1:18410:8765"
-  #   networks:
-  #     - net-marketing
-  #   mem_limit: 512m
-  #   profiles:
-  #     - marketing
+  chopify:
+    build:
+      context: ../../agents/marketing/chopify
+      dockerfile: Dockerfile
+    image: chopify:local
+    container_name: chopify
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18410:8765"
+    networks:
+      - net-marketing
+      - cos-mesh
+    mem_limit: 1024m
+    profiles:
+      - marketing
 
 networks:
   net-marketing:
