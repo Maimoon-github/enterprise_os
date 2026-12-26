@@ -1,0 +1,48 @@
+services:
+  gptr-api:
+    build:
+      context: ../../agents/research/gpt-researcher
+      dockerfile: Dockerfile
+    image: gptresearcher/gpt-researcher:local
+    ports:
+      - "127.0.0.1:18810:8000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-dev-placeholder}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-tvly-dev-placeholder}
+      LOGGING_LEVEL: INFO
+    networks:
+      - net-research
+      - cos-mesh
+    mem_limit: 1536m
+    profiles:
+      - research
+    restart: unless-stopped
+
+  gptr-ui:
+    build:
+      context: ../../agents/research/gpt-researcher/frontend/nextjs
+      dockerfile: Dockerfile.dev
+    image: gptresearcher/gptr-nextjs:local
+    ports:
+      - "127.0.0.1:18811:3000"
+    environment:
+      NEXT_PUBLIC_GPTR_API_URL: http://127.0.0.1:18810
+    networks:
+      - net-research
+      - cos-mesh
+    mem_limit: 1024m
+    profiles:
+      - research
+    restart: unless-stopped
+
+  # Compete service (pending upstream Dockerfile & COMPETE_API_HOST=0.0.0.0)
+  # ports:
+  #   - "127.0.0.1:18800:8000"
+  #   - "127.0.0.1:18801:3000"
+
+networks:
+  net-research:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge

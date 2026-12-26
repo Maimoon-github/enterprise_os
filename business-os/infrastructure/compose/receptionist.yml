@@ -1,0 +1,79 @@
+services:
+  lobbystack-postgres:
+    image: pgvector/pgvector:pg16
+    volumes:
+      - lobbystack_postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: dev-pg-pass
+    networks:
+      - net-receptionist
+    mem_limit: 768m
+    profiles:
+      - receptionist
+    restart: unless-stopped
+
+  lobbystack-redis:
+    image: redis:7.4-alpine
+    volumes:
+      - lobbystack_redis_data:/data
+    networks:
+      - net-receptionist
+    mem_limit: 256m
+    profiles:
+      - receptionist
+    restart: unless-stopped
+
+  lobbystack-worker:
+    build:
+      context: ../../agents/receptionist/lobbystack
+      dockerfile: Dockerfile.worker
+    ports:
+      - "127.0.0.1:18701:3002"
+    environment:
+      DATABASE_URL: postgresql://postgres:dev-pg-pass@lobbystack-postgres:5432/postgres
+      REDIS_URL: redis://lobbystack-redis:6379
+      INTERNAL_SERVICE_SECRET: dev-internal-secret-00000000000
+      INTERNAL_SERVICE_TOKEN: dev-internal-token-000000000000
+    networks:
+      - net-receptionist
+    mem_limit: 1024m
+    profiles:
+      - receptionist
+    restart: unless-stopped
+
+  lobbystack-admin:
+    build:
+      context: ../../agents/receptionist/lobbystack
+      dockerfile: Dockerfile.admin
+    ports:
+      - "127.0.0.1:18700:3000"
+    environment:
+      APP_BASE_URL: http://127.0.0.1:18700
+      DATABASE_URL: postgresql://postgres:dev-pg-pass@lobbystack-postgres:5432/postgres
+      REDIS_URL: redis://lobbystack-redis:6379
+      POSTGRES_PASSWORD: dev-pg-pass
+      BETTER_AUTH_SECRET: dev-better-auth-secret-0000000000
+      WIDGET_SESSION_SECRET: dev-widget-secret-00000000000000
+      INTERNAL_SERVICE_SECRET: dev-internal-secret-00000000000
+      INTERNAL_SERVICE_TOKEN: dev-internal-token-000000000000
+      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
+      OTP_HASH_SECRET: dev-otp-hash-secret-000000000000
+      LOCAL_STORAGE_SIGNING_SECRET: dev-storage-secret-0000000000000
+    networks:
+      - net-receptionist
+      - cos-mesh
+    mem_limit: 1536m
+    profiles:
+      - receptionist
+    restart: unless-stopped
+
+volumes:
+  lobbystack_postgres_data:
+  lobbystack_redis_data:
+
+networks:
+  net-receptionist:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge

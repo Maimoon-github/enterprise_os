@@ -4,6 +4,14 @@ name: business-os
 include:
   - infrastructure/compose/core.yml
   - infrastructure/compose/dashboard.yml
+  - infrastructure/compose/finance.yml
+  - infrastructure/compose/support.yml
+  - infrastructure/compose/reputation.yml
+  - infrastructure/compose/marketing.yml
+  - infrastructure/compose/sales.yml
+  - infrastructure/compose/inbox.yml
+  - infrastructure/compose/receptionist.yml
+  - infrastructure/compose/research.yml
 
 networks:
   cos-core:
@@ -39,3 +47,15 @@ volumes:
   shared_postgres_data:
   shared_qdrant_data:
   shared_redis_data:
+  agentsdr_postgres_data:
+  openbooks_mysql_data:
+  opengmb_postgres_data:
+  chattermate_postgres_data:
+  chattermate_redis_data:
+  postiz_postgres_data:
+  postiz_redis_data:
+  temporal_postgres_data:
+  inbox_postgres_data:
+  inbox_redis_data:
+  lobbystack_postgres_data:
+  lobbystack_redis_data:

@@ -1,0 +1,138 @@
+services:
+  postiz-postgres:
+    image: postgres:17-alpine
+    container_name: postiz-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postiz-user
+      POSTGRES_PASSWORD: postiz-password
+      POSTGRES_DB: postiz-db-local
+    volumes:
+      - postiz_postgres_data:/var/lib/postgresql/data
+    networks:
+      - net-marketing
+    mem_limit: 512m
+    profiles:
+      - marketing
+
+  postiz-redis:
+    image: redis:7.2
+    container_name: postiz-redis
+    restart: unless-stopped
+    volumes:
+      - postiz_redis_data:/data
+    networks:
+      - net-marketing
+    mem_limit: 256m
+    profiles:
+      - marketing
+
+  temporal-postgresql:
+    image: postgres:16
+    container_name: temporal-postgresql
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: temporal
+    volumes:
+      - temporal_postgres_data:/var/lib/postgresql/data
+    networks:
+      - net-marketing
+    mem_limit: 512m
+    profiles:
+      - marketing
+
+  temporal-elasticsearch:
+    image: elasticsearch:7.17.27
+    container_name: temporal-elasticsearch
+    restart: unless-stopped
+    environment:
+      ES_JAVA_OPTS: -Xms256m -Xmx256m
+      discovery.type: single-node
+    networks:
+      - net-marketing
+    mem_limit: 768m
+    profiles:
+      - marketing
+
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    container_name: temporal
+    restart: unless-stopped
+    environment:
+      DB: postgres12
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: temporal
+      POSTGRES_SEEDS: temporal-postgresql
+      ENABLE_ES: true
+      ES_SEEDS: temporal-elasticsearch
+      ES_VERSION: v7
+    networks:
+      - net-marketing
+    mem_limit: 1024m
+    profiles:
+      - marketing
+
+  temporal-ui:
+    image: temporalio/ui:2.34.0
+    container_name: temporal-ui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18401:8080"
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    networks:
+      - net-marketing
+    mem_limit: 256m
+    profiles:
+      - marketing
+
+  postiz-app:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    container_name: postiz-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18400:5000"
+    environment:
+      MAIN_URL: http://127.0.0.1:18400
+      FRONTEND_URL: http://127.0.0.1:18400
+      NEXT_PUBLIC_BACKEND_URL: http://127.0.0.1:18400/api
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      JWT_SECRET: dev-postiz-jwt-secret-change-me
+      DATABASE_URL: postgresql://postiz-user:postiz-password@postiz-postgres:5432/postiz-db-local
+      REDIS_URL: redis://postiz-redis:6379
+      TEMPORAL_ADDRESS: temporal:7233
+      STORAGE_PROVIDER: local
+      DISABLE_SSRF_PROTECTION: false
+      IS_GENERAL: true
+    mem_limit: 2048m
+    networks:
+      - net-marketing
+      - cos-mesh
+    profiles:
+      - marketing
+
+  # chopify - pending upstream Dockerfile and 0.0.0.0 bind fix
+  # chopify:
+  #   image: ghcr.io/kandid-ai/chopify:latest
+  #   container_name: chopify
+  #   restart: unless-stopped
+  #   ports:
+  #     - "127.0.0.1:18410:8765"
+  #   networks:
+  #     - net-marketing
+  #   mem_limit: 512m
+  #   profiles:
+  #     - marketing
+
+networks:
+  net-marketing:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge
+
+volumes:
+  postiz_postgres_data:
+  postiz_redis_data:
+  temporal_postgres_data:

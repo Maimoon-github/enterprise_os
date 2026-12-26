@@ -1,0 +1,84 @@
+services:
+  chattermate-db:
+    build:
+      context: ../../agents/support/chattermate.chat
+      dockerfile: Dockerfile.postgres
+    container_name: chattermate-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chattermate
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - chattermate_postgres_data:/var/lib/postgresql/data
+    networks:
+      - net-support
+    mem_limit: 1024m
+    profiles:
+      - support
+
+  chattermate-redis:
+    image: redis:7-alpine
+    container_name: chattermate-redis
+    restart: unless-stopped
+    volumes:
+      - chattermate_redis_data:/data
+    networks:
+      - net-support
+    mem_limit: 256m
+    profiles:
+      - support
+
+  chattermate-api:
+    build:
+      context: ../../agents/support/chattermate.chat
+      dockerfile: Dockerfile
+    container_name: chattermate-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18201:8000"
+    environment:
+      ENVIRONMENT: development
+      DEBUG: True
+      MCP_STDIO_ENABLED: false
+      OUTBOUND_URL_POLICY: public_only
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@chattermate-db:5432/chattermate
+      REDIS_ENABLED: true
+      REDIS_URL: redis://chattermate-redis:6379/0
+      FRONTEND_URL: http://127.0.0.1:18200
+      BACKEND_URL: http://127.0.0.1:18201
+    mem_limit: 2048m
+    networks:
+      - net-support
+      - cos-mesh
+    profiles:
+      - support
+
+  chattermate-ui:
+    build:
+      context: ../../agents/support/chattermate.chat
+      dockerfile: Dockerfile.frontend
+    container_name: chattermate-ui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18200:3000"
+    environment:
+      VITE_API_URL: http://127.0.0.1:18201/api/v1
+      VITE_WS_URL: ws://127.0.0.1:18201
+    mem_limit: 1024m
+    networks:
+      - net-support
+      - cos-mesh
+    profiles:
+      - support
+
+networks:
+  net-support:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge
+
+volumes:
+  chattermate_postgres_data:
+  chattermate_redis_data:

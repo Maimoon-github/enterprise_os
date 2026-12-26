@@ -1,0 +1,79 @@
+services:
+  opengmb-postgres:
+    image: postgres:16
+    container_name: opengmb-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: syngmb
+    volumes:
+      - opengmb_postgres_data:/var/lib/postgresql/data
+    networks:
+      - net-reputation
+    mem_limit: 512m
+    profiles:
+      - reputation
+
+  opengmb-web:
+    build:
+      context: ../../agents/reputation/OpenGMB
+      dockerfile: deploy/selfhost/Dockerfile
+    image: opengmb-selfhost:local
+    container_name: opengmb-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18300:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:syngmb@opengmb-postgres:5432/postgres
+      WEB_URL: http://127.0.0.1:18300
+      BETTER_AUTH_URL: http://127.0.0.1:18300
+      BETTER_AUTH_SECRET: dev-random-secret-32chars-minimum
+      GOOGLE_BUSINESS_API_MODE: mock
+      MCP_INTERNAL_URL: http://opengmb-mcp:3100
+    mem_limit: 1024m
+    networks:
+      - net-reputation
+      - cos-mesh
+    profiles:
+      - reputation
+
+  opengmb-mcp:
+    image: opengmb-selfhost:local
+    container_name: opengmb-mcp
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18301:3100"
+    environment:
+      MCP_PORT: 3100
+      DATABASE_URL: postgresql://postgres:syngmb@opengmb-postgres:5432/postgres
+    mem_limit: 512m
+    networks:
+      - net-reputation
+      - cos-mesh
+    profiles:
+      - reputation
+
+  opengmb-worker:
+    image: opengmb-selfhost:local
+    container_name: opengmb-worker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18302:3200"
+    environment:
+      WORKER_PORT: 3200
+      WORKER_PUBLIC_URL: http://127.0.0.1:18302
+      DATABASE_URL: postgresql://postgres:syngmb@opengmb-postgres:5432/postgres
+    mem_limit: 512m
+    networks:
+      - net-reputation
+    profiles:
+      - reputation
+
+networks:
+  net-reputation:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge
+
+volumes:
+  opengmb_postgres_data:

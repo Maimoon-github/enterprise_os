@@ -1,0 +1,57 @@
+services:
+  agentsdr-db:
+    image: postgres:18-alpine
+    container_name: agentsdr-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agentsdr
+      POSTGRES_USER: agentsdr
+      POSTGRES_PASSWORD: ${AGENTSDR_DB_PASSWORD:-changeme-postgres-password}
+    volumes:
+      - agentsdr_postgres_data:/var/lib/postgresql
+    networks:
+      - net-sales
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentsdr -d agentsdr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    profiles:
+      - sales
+
+  agentsdr-app:
+    image: ghcr.io/kandid-ai/agentsdr:${AGENTSDR_VERSION:-0.3.1}
+    container_name: agentsdr-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18500:3000"
+    environment:
+      APP_URL: http://localhost:18500
+      DATABASE_URL: postgresql://agentsdr:${AGENTSDR_DB_PASSWORD:-changeme-postgres-password}@agentsdr-db:5432/agentsdr
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-secret}
+      INTEGRATION_CREDENTIALS_KEY: ${INTEGRATION_CREDENTIALS_KEY:-dev-integration-key}
+      UNSUBSCRIBE_SECRET: ${UNSUBSCRIBE_SECRET:-dev-unsubscribe-secret}
+      AUTH_SIGNUP: invite-only
+      DB_POOL_MAX: 8
+    mem_limit: 1536m
+    deploy:
+      replicas: 1
+    networks:
+      - net-sales
+      - cos-mesh
+    depends_on:
+      agentsdr-db:
+        condition: service_healthy
+    profiles:
+      - sales
+
+networks:
+  net-sales:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge
+
+volumes:
+  agentsdr_postgres_data:

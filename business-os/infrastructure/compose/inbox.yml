@@ -1,0 +1,79 @@
+services:
+  inbox-postgres:
+    image: postgres:16
+    container_name: inbox-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: inboxzero
+    volumes:
+      - inbox_postgres_data:/var/lib/postgresql/data
+    networks:
+      - net-inbox
+    mem_limit: 512m
+    profiles:
+      - inbox
+
+  inbox-redis:
+    image: redis:7
+    container_name: inbox-redis
+    restart: unless-stopped
+    volumes:
+      - inbox_redis_data:/data
+    networks:
+      - net-inbox
+    mem_limit: 256m
+    profiles:
+      - inbox
+
+  inbox-srh:
+    image: hiett/serverless-redis-http:latest
+    container_name: inbox-srh
+    restart: unless-stopped
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: dev_token
+      SRH_CONNECTION_STRING: redis://inbox-redis:6379
+    networks:
+      - net-inbox
+    mem_limit: 256m
+    profiles:
+      - inbox
+
+  inbox-zero-web:
+    image: ghcr.io/elie222/inbox-zero:latest
+    container_name: inbox-zero-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18600:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_BASE_URL: http://127.0.0.1:18600
+      DATABASE_URL: postgresql://postgres:password@inbox-postgres:5432/inboxzero?schema=public
+      DIRECT_URL: postgresql://postgres:password@inbox-postgres:5432/inboxzero?schema=public
+      REDIS_HTTP_URL: http://inbox-srh:80
+      REDIS_HTTP_TOKEN: dev_token
+      GOOGLE_CLIENT_ID: dev-google-client-id
+      GOOGLE_CLIENT_SECRET: dev-google-client-secret
+      EMAIL_ENCRYPT_SECRET: 0123456789abcdef0123456789abcdef
+      EMAIL_ENCRYPT_SALT: 0123456789abcdef
+      AUTH_SECRET: dev-auth-secret-0123456789abcdef
+      CRON_SECRET: dev-cron-secret
+      DEFAULT_LLMS: ollama:gemma4:12b-it-qat
+    mem_limit: 2560m
+    networks:
+      - net-inbox
+      - cos-mesh
+    profiles:
+      - inbox
+
+networks:
+  net-inbox:
+    driver: bridge
+    internal: true
+  cos-mesh:
+    driver: bridge
+
+volumes:
+  inbox_postgres_data:
+  inbox_redis_data:
