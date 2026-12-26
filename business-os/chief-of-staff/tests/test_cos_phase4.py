@@ -351,3 +351,34 @@ def test_daily_brief_and_workflow_endpoints():
     assert brief["open_loops"]["paused"] == 1
     assert len(brief["recent_audit_entries"]) == 2
     assert brief["cash_summary"]["status"] == "placeholder"
+
+
+def test_agents_status_endpoint():
+    app = create_app(webhook_secret="test-secret")
+    client = TestClient(app)
+
+    response = client.get("/api/v1/agents/status")
+    assert response.status_code == 200
+    agents = response.json()
+
+    expected_ids = {
+        "openbooks",
+        "chattermate-chat",
+        "opengmb",
+        "chopify",
+        "postiz",
+        "agentsdr",
+        "inbox-zero",
+        "lobbystack",
+        "compete",
+        "gpt-researcher",
+    }
+    assert isinstance(agents, list)
+    assert len(agents) == 10
+    assert {agent["id"] for agent in agents} == expected_ids
+
+    for agent in agents:
+        assert isinstance(agent["port"], int)
+        assert isinstance(agent["online"], bool)
+        assert agent["start_cmd"] == f"docker compose --profile {agent['profile']} up -d"
+        assert agent["ui_url"].startswith("http://127.0.0.1:")

@@ -6,6 +6,8 @@ import hashlib
 import hmac
 import json
 import os
+import socket
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Optional
 import uuid
 
@@ -36,6 +38,24 @@ def _verify_shopify_hmac(secret: str, body: bytes, signature: Optional[str]) -> 
         hmac.new(secret.encode("utf-8"), body, hashlib.sha256).digest()
     ).decode("utf-8")
     return hmac.compare_digest(signature, expected)
+
+
+def _probe_port(port: int, timeout: float = 0.25) -> bool:
+    """Probe if a TCP port is reachable on localhost or host.docker.internal."""
+    for host in ("127.0.0.1", "host.docker.internal"):
+        try:
+            with socket.create_connection((host, port), timeout=timeout):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _probe_ports_parallel(ports: list[int]) -> list[bool]:
+    """Probe multiple ports in parallel."""
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        results = list(executor.map(_probe_port, ports))
+    return results
 
 
 def _parse_optional_now(now_raw: Optional[str]) -> Optional[datetime]:
@@ -165,6 +185,109 @@ def create_app(
     @app.get("/api/v1/briefs/daily")
     async def get_daily_brief():
         return orchestrator.build_daily_brief()
+
+    # Canonical agent definitions from dashboard/lib/agents.ts
+    CANONICAL_AGENTS = [
+        {
+            "id": "openbooks",
+            "name": "OpenBooks",
+            "domain": "Finance",
+            "profile": "finance",
+            "ui_url": "http://127.0.0.1:18100",
+            "port": 18100,
+        },
+        {
+            "id": "chattermate-chat",
+            "name": "chattermate.chat",
+            "domain": "Support",
+            "profile": "support",
+            "ui_url": "http://127.0.0.1:18200",
+            "port": 18200,
+        },
+        {
+            "id": "opengmb",
+            "name": "OpenGMB",
+            "domain": "Reputation",
+            "profile": "reputation",
+            "ui_url": "http://127.0.0.1:18300",
+            "port": 18300,
+        },
+        {
+            "id": "chopify",
+            "name": "Chopify",
+            "domain": "Marketing",
+            "profile": "marketing",
+            "ui_url": "http://127.0.0.1:18410",
+            "port": 18410,
+        },
+        {
+            "id": "postiz",
+            "name": "Postiz",
+            "domain": "Marketing",
+            "profile": "marketing",
+            "ui_url": "http://127.0.0.1:18400",
+            "port": 18400,
+        },
+        {
+            "id": "agentsdr",
+            "name": "AgentSDR",
+            "domain": "Sales",
+            "profile": "sales",
+            "ui_url": "http://127.0.0.1:18500",
+            "port": 18500,
+        },
+        {
+            "id": "inbox-zero",
+            "name": "inbox-zero",
+            "domain": "Inbox",
+            "profile": "inbox",
+            "ui_url": "http://127.0.0.1:18600",
+            "port": 18600,
+        },
+        {
+            "id": "lobbystack",
+            "name": "LobbyStack",
+            "domain": "Receptionist",
+            "profile": "receptionist",
+            "ui_url": "http://127.0.0.1:18700",
+            "port": 18700,
+        },
+        {
+            "id": "compete",
+            "name": "Compete",
+            "domain": "Research",
+            "profile": "research",
+            "ui_url": "http://127.0.0.1:18801",
+            "port": 18801,
+        },
+        {
+            "id": "gpt-researcher",
+            "name": "GPT-Researcher",
+            "domain": "Research",
+            "profile": "research",
+            "ui_url": "http://127.0.0.1:18811",
+            "port": 18811,
+        },
+    ]
+
+    @app.get("/api/v1/agents/status")
+    def get_agents_status():
+        """Probe live TCP reachability for all 10 canonical isolated agents."""
+        ports = [int(agent["port"]) for agent in CANONICAL_AGENTS]
+        statuses = _probe_ports_parallel(ports)
+        return [
+            {
+                "id": agent["id"],
+                "name": agent["name"],
+                "domain": agent["domain"],
+                "profile": agent["profile"],
+                "ui_url": agent["ui_url"],
+                "port": agent["port"],
+                "online": online,
+                "start_cmd": f"docker compose --profile {agent['profile']} up -d",
+            }
+            for agent, online in zip(CANONICAL_AGENTS, statuses)
+        ]
 
     app.include_router(reverse_mcp_router)
     return app

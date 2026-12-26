@@ -7,6 +7,7 @@ const WHITELISTED_PREFIXES = [
   'api/v1/workflows',
   'api/v1/approvals',
   'api/v1/briefs/daily',
+  'api/v1/agents',
 ] as const;
 
 const FORWARDED_HEADERS = [

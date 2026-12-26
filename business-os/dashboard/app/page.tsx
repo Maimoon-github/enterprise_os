@@ -58,6 +58,17 @@ interface ApprovalRecord {
   traceparent: string;
 }
 
+interface AgentStatus {
+  id: string;
+  name: string;
+  domain: string;
+  profile: string;
+  ui_url: string;
+  port: number;
+  online: boolean;
+  start_cmd: string;
+}
+
 function getPortFromUrl(url: string): string {
   try {
     return new URL(url).port || '80';
@@ -72,6 +83,31 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [agentStatuses, setAgentStatuses] = useState<Record<string, AgentStatus>>({});
+  const [refreshingAgents, setRefreshingAgents] = useState(false);
+  const [copiedAgentId, setCopiedAgentId] = useState<string | null>(null);
+
+  const fetchAgentStatuses = useCallback(async () => {
+    setRefreshingAgents(true);
+    try {
+      const response = await fetch('/api/cos/api/v1/agents/status', { cache: 'no-store' });
+      if (!response.ok) {
+        return;
+      }
+      const data = (await response.json()) as AgentStatus[];
+      if (Array.isArray(data)) {
+        const mapped: Record<string, AgentStatus> = {};
+        for (const item of data) {
+          mapped[item.id] = item;
+        }
+        setAgentStatuses(mapped);
+      }
+    } catch {
+      // Keep static fallback when Chief of Staff is unreachable
+    } finally {
+      setRefreshingAgents(false);
+    }
+  }, []);
 
   const fetchData = useCallback(async () => {
     try {
@@ -102,7 +138,20 @@ export default function Home() {
 
   useEffect(() => {
     void fetchData();
-  }, [fetchData]);
+    void fetchAgentStatuses();
+  }, [fetchData, fetchAgentStatuses]);
+
+  const handleCopyCommand = async (id: string, command: string) => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopiedAgentId(id);
+      window.setTimeout(() => {
+        setCopiedAgentId((current) => (current === id ? null : current));
+      }, 2000);
+    } catch {
+      setActionMessage(`Run command in business-os/: ${command}`);
+    }
+  };
 
   const handleDecision = async (id: string, decision: 'approve' | 'reject') => {
     try {
@@ -247,41 +296,98 @@ export default function Home() {
       </section>
 
       <section>
-        <h2 className="section-title">Quick-Launch Isolated Agents ({AGENTS.length})</h2>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            marginBottom: '0.9rem',
+          }}
+        >
+          <h2 className="section-title" style={{ margin: 0 }}>
+            Quick-Launch Isolated Agents ({AGENTS.length})
+          </h2>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void fetchAgentStatuses()}
+            disabled={refreshingAgents}
+            title="Re-probe live agent ports"
+          >
+            {refreshingAgents ? 'Refreshing…' : '↻ Refresh Status'}
+          </button>
+        </div>
         <div className="agents-grid">
-          {AGENTS.map((agent: AgentEntry) => (
-            <div key={agent.id} className="card">
-              <div className="badge-row">
-                <span className="badge badge-info">{agent.domain}</span>
-                <span className="badge badge-secondary">{agent.license}</span>
-                <span className="badge">:{getPortFromUrl(agent.uiUrl)}</span>
-              </div>
-              <h3 style={{ margin: '0.45rem 0 0.25rem' }}>{agent.name}</h3>
-              <p className="muted-text mono" style={{ margin: '0 0 0.75rem' }}>
-                {agent.network} &bull; {agent.memLimit}
-              </p>
-              <div className="btn-row">
-                <a
-                  href={agent.uiUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary"
-                >
-                  Open UI
-                </a>
-                {agent.secondaryUi && (
+          {AGENTS.map((agent: AgentEntry) => {
+            const live = agentStatuses[agent.id];
+            const isOnline = live?.online === true;
+            const startCmd =
+              live?.start_cmd ?? `docker compose --profile ${agent.domain.toLowerCase()} up -d`;
+            const statusLabel = live ? (isOnline ? 'Online' : 'Offline') : 'Offline';
+
+            return (
+              <div key={agent.id} className="card">
+                <div className="badge-row" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                    <span className="badge badge-info">{agent.domain}</span>
+                    <span className="badge badge-secondary">{agent.license}</span>
+                    <span className="badge">:{getPortFromUrl(agent.uiUrl)}</span>
+                  </div>
+                  <span
+                    className={`badge ${isOnline ? 'badge-success' : 'badge-secondary'}`}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+                  >
+                    <span
+                      className={`status-dot ${isOnline ? 'online' : 'offline'}`}
+                      aria-hidden="true"
+                    />
+                    {statusLabel}
+                  </span>
+                </div>
+                <h3 style={{ margin: '0.45rem 0 0.25rem' }}>{agent.name}</h3>
+                <p className="muted-text mono" style={{ margin: '0 0 0.75rem' }}>
+                  {agent.network} &bull; {agent.memLimit}
+                </p>
+                {!isOnline && (
+                  <p className="muted-text mono" style={{ margin: '0 0 0.5rem', fontSize: '0.72rem' }}>
+                    Profile stopped &mdash; <span style={{ color: '#cbd5e1' }}>{startCmd}</span>
+                  </p>
+                )}
+                <div className="btn-row">
                   <a
-                    href={agent.secondaryUi.url}
+                    href={agent.uiUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="btn btn-secondary"
+                    className={`btn ${isOnline ? 'btn-primary' : 'btn-secondary'}`}
+                    title={isOnline ? `Open ${agent.name} UI` : `Agent offline — start with: ${startCmd}`}
                   >
-                    {agent.secondaryUi.label}
+                    Open UI ↗
                   </a>
-                )}
+                  {!isOnline && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => void handleCopyCommand(agent.id, startCmd)}
+                      title={`Copy: ${startCmd}`}
+                    >
+                      {copiedAgentId === agent.id ? 'Copied!' : 'Copy Start Cmd'}
+                    </button>
+                  )}
+                  {agent.secondaryUi && (
+                    <a
+                      href={agent.secondaryUi.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-secondary"
+                    >
+                      {agent.secondaryUi.label}
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>
